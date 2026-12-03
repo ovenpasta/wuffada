@@ -1,0 +1,18 @@
+--- a/src/strconv/wuffs-base-strconv-int_conv.adb
++++ b/src/strconv/wuffs-base-strconv-int_conv.adb
+@@ -202,12 +202,10 @@
+       if R.Status /= Ok_Status then
+          return (Status => R.Status, Value => 0);
+       elsif Negative then
+-         if R.Value < 16#8000_0000_0000_0000# then
+-            return (Status => Ok_Status, Value => -Interfaces.Integer_64 (R.Value));
+-         elsif R.Value = 16#8000_0000_0000_0000# then
+-            return (Status => Ok_Status, Value => Interfaces.Integer_64'First);
++         if R.Value > 16#8000_0000_0000_0000# then
++            return (Status => Error_Out_Of_Bounds, Value => 0);
+          end if;
+-         return (Status => Error_Out_Of_Bounds, Value => 0);
++         return (Status => Ok_Status, Value => -Interfaces.Integer_64 (R.Value));
+       elsif R.Value > 16#7FFF_FFFF_FFFF_FFFF# then
+          return (Status => Error_Out_Of_Bounds, Value => 0);
+       else

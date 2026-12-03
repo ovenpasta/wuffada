@@ -27,11 +27,11 @@ cp ada/wuffs_ada.gpr ada/wuffs_common.gpr ada/wuffs_simd.gpr ada/gnat.adc "$dst/
 sed "s/^version = .*/version = \"$version\"/" ada/alire.toml > "$dst/alire.toml"
 grep -q "^version = \"$version\"\$" "$dst/alire.toml" || { echo "$0: no version line in ada/alire.toml" >&2; exit 1; }
 mkdir -p "$dst/src"
-for d in root base pixel ycck token runtime simd; do
+for d in root base pixel ycck token strconv runtime simd; do
     cp -r "ada/src/$d" "$dst/src/"
 done
 # Tools that regenerate parts of the sources are not part of the library.
-rm -rf "$dst/src/pixel/tools" "$dst/src/ycck/tools"
+rm -rf "$dst/src/pixel/tools" "$dst/src/ycck/tools" "$dst/src/strconv/tools"
 find "$dst" -name __pycache__ -prune -exec rm -rf {} +
 cp -r ada/gen "$dst/gen"
 cat > "$dst/README.md" <<EOT

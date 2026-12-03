@@ -1,0 +1,11 @@
+--- a/src/strconv/wuffs-base-strconv-hpd-parsing.adb
++++ b/src/strconv/wuffs-base-strconv-hpd-parsing.adb
+@@ -230,7 +230,7 @@
+             --  is at most S'Length, and so at most SLICE_LEN_MAX_INCL.  Any
+             --  Exp outside +-Exp_Large gives the same (infinite or zero)
+             --  result.
+-            Exp_Large : constant := 2 ** 24;
++            Exp_Large : constant := Decimal_Point_Range + Digits_Precision;
+             Exp_Sign  : Integer range -1 .. 1 := +1;
+             Exp       : Integer range 0 .. 10 * Exp_Large + 9 := 0;
+             Saw_Exp_Digits : Boolean := False;

@@ -1,0 +1,14 @@
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> wuffs-base-strconv-hpd-shifts.adb:103:41
+
+ medium: postcondition might fail, cannot prove H.Negative = H.Negative'Old
+--> wuffs-base-strconv-hpd-shifts.ads:39:17
+   39 |           and then H.Negative = H.Negative'Old
+      |                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+      + provers reached time and step limit before completing the proof
+Summary logged in SCRATCH_DIR/obj/strconv/checked/gnatprove/gnatprove.out
+gnatprove: unproved check messages considered as errors
+ERROR: Command ["gnatprove", "-P", "SCRATCH_DIR/wuffs_strconv.gpr", "-u", "wuffs-base-strconv-hpd-shifts.adb"] exited with code 1

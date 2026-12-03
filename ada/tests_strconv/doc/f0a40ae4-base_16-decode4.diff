@@ -1,0 +1,11 @@
+--- a/src/strconv/wuffs-base-strconv-base16.adb
++++ b/src/strconv/wuffs-base-strconv-base16.adb
+@@ -76,7 +76,7 @@
+          Len := Src_Len4;
+          if not Src_Closed then
+             Status := Suspension_Short_Read;
+-         elsif Src'Length mod 4 /= 0 then
++         elsif Src'Length mod 2 /= 0 then
+             Status := Error_Bad_Data;
+          else
+             Status := Ok_Status;

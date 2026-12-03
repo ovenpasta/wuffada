@@ -1,0 +1,57 @@
+--- a/src/strconv/wuffs-base-strconv-hpd-parsing.adb
++++ b/src/strconv/wuffs-base-strconv-hpd-parsing.adb
+@@ -70,23 +70,26 @@
+       H.Truncated := False;
+       Status := Ok_Status;
+ 
+-      Skip_Underscores;
+-      if P >= Q then
+-         Fail;
+-         return;
++      if Underscores then
++         Skip_Underscores;
++         if P >= Q then
++            Fail;
++            return;
++         end if;
+       end if;
+ 
+       --  Parse sign.
+       if Is_Byte (At_P, '+') or else Is_Byte (At_P, '-') then
+          H.Negative := Is_Byte (At_P, '-');
+          P := P + 1;
+-         Skip_Underscores;
+-         if P >= Q then
+-            Fail;
+-            return;
++         if Underscores then
++            Skip_Underscores;
++            if P >= Q then
++               Fail;
++               return;
++            end if;
+          end if;
+       end if;
+-      pragma Assert (P in 0 .. Q - 1);
+ 
+       --  Parse digits, up to (and including) a '.', 'E' or 'e'.
+       if Is_Byte (At_P, '0')
+@@ -217,12 +220,13 @@
+       --  after_exp:
+       if Next = After_Exp then
+          pragma Assert (P in 0 .. Q);
+-         Skip_Underscores;
+-         if P >= Q then
+-            Fail;
+-            return;
++         if Underscores then
++            Skip_Underscores;
++            if P >= Q then
++               Fail;
++               return;
++            end if;
+          end if;
+-         pragma Assert (P in 0 .. Q - 1);
+ 
+          declare
+             --  (1 << 24) is both smaller than ((INT32_MAX - 9) / 10) and

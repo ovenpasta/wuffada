@@ -28,7 +28,7 @@ SPDX-License-Identifier = "Apache-2.0 OR MIT"
 #  The proved libraries: ports of Wuffs' hand-written C base library
 #  (wuffs/internal/cgen/base). The pixel rows are machine-translated from it.
 [[annotations]]
-path = ["ada/src/base/**", "ada/src/pixel/**", "ada/src/ycck/**", "ada/src/token/**"]
+path = ["ada/src/base/**", "ada/src/pixel/**", "ada/src/ycck/**", "ada/src/token/**", "ada/src/strconv/**", "ada/tests_strconv/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = ["The Wuffs Authors", "2026 Aldo Nicolas Bruno"]
 SPDX-License-Identifier = "Apache-2.0 OR MIT"

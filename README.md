@@ -20,6 +20,10 @@ All 30 packages of Wuffs' standard library, as `Wuffs.Std.<Name>`:
 | Checksums | `Crc32`, `Crc64`, `Adler32`, `Sha256`, `Xxhash32`, `Xxhash64` |
 | Tokenisers | `Json`, `Cbor` |
 
+Also `Wuffs.Base.Strconv`, a port of the string conversions in Wuffs' C base
+library: parsing and rendering of integers and IEEE-754 doubles, base-16 and
+base-64.
+
 On x86-64 the build includes SSE4.2, AVX2 and BMI2 versions of the functions
 upstream wrote with SIMD, selected at run time. A scalar-only build works on
 any target.
@@ -34,9 +38,10 @@ Three layers, each checked differently:
    Ada.
 2. **The base library is proved.** Wuffs' own base library is hand-written
    C that nothing proves. Its replacement here (`Wuffs.Base.*`: I/O buffers,
-   pixel formats and conversion, YCbCr upsampling, tokens, UTF-8) is SPARK,
-   and GNATprove proves it free of run-time errors: over 12,000 checks, with
-   no assumptions and no justified exceptions.
+   pixel formats and conversion, YCbCr upsampling, tokens, UTF-8, number
+   parsing and rendering) is SPARK, and GNATprove proves it free of run-time
+   errors: over 16,000 checks, with no assumptions and no justified
+   exceptions.
 3. **The translation is tested against upstream.** Every decoder is run
    against the C that upstream generates, over thousands of files and their
    truncated and corrupted copies, with input fed in chunks down to one byte.
@@ -165,6 +170,7 @@ Proofs (GNATprove 16 comes through Alire; a full run takes 20 to 30 minutes):
 cd ada/prove
 alr exec -- gnatprove -P ../wuffs_ycck.gpr     # base, pixel and YCCK libraries
 alr exec -- gnatprove -P ../wuffs_token.gpr    # tokens and UTF-8
+alr exec -- gnatprove -P ../wuffs_strconv.gpr  # number parsing and rendering, base-16/64
 ```
 
 ## Licence

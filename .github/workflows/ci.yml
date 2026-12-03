@@ -36,6 +36,12 @@ jobs:
             head -c 2 /tmp/out.pnm | grep -q '^P[67]$'
           done
 
+      - name: String conversions tests (checked and release)
+        run: |
+          cd ada
+          alr --non-interactive exec -- gprbuild -j0 -P wuffs_strconv_tests.gpr -XWUFFS_PROFILE=checked && bin/strconv_tests
+          alr --non-interactive exec -- gprbuild -j0 -P wuffs_strconv_tests.gpr -XWUFFS_PROFILE=release && bin/strconv_tests
+
       - name: The release archive builds on its own
         run: |
           ./release.sh 0.0.0-ci /tmp/dist

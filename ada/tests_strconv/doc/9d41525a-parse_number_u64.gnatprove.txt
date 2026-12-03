@@ -1,0 +1,17 @@
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> wuffs-base-strconv-int_conv.adb:57:37
+
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> wuffs-base-strconv-int_conv.adb:83:37
+
+ medium: precondition might fail
+--> wuffs-base-strconv-int_conv.adb:165:20
+  165 |                return Decimal (P);
+      |                       ^~~~~~~~~~
+      + provers reached step limit before completing the proof
+Summary logged in SCRATCH_DIR/obj/strconv/checked/gnatprove/gnatprove.out
+gnatprove: unproved check messages considered as errors
+ERROR: Command ["gnatprove", "-P", "SCRATCH_DIR/wuffs_strconv.gpr", "-u", "wuffs-base-strconv-int_conv.adb"] exited with code 1

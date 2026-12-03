@@ -30,6 +30,7 @@ at the same commit, so the generator uses the fork's Wuffs compiler.
 | `ada/src/base/` | `Wuffs.Base.*` core, hand-written | **yes, proved** |
 | `ada/src/pixel/` | `Wuffs.Base.Pixel*`: pixel formats, buffers, swizzler, hand-written (`ada/wuffs_pixel.gpr`) | **yes, proved** |
 | `ada/src/ycck/` | `Wuffs.Base.Pixel_Swizzler_YCCK`, `Color_YCC`, `Pixel_Buffers.Rows`: YCbCr/YCCK conversion and chroma upsampling for JPEG/VP8, hand-written (`ada/wuffs_ycck.gpr`) | **yes, proved** |
+| `ada/src/strconv/` | `Wuffs.Base.Strconv.*`: number parsing and rendering (integers, IEEE-754 doubles as bit patterns, no floating-point arithmetic), base-16, base-64; a port of upstream's `intconv` and `floatconv` C, equal to it result for result (`ada/wuffs_strconv.gpr`) | **yes, proved** (one non-SPARK unit, `Float_Values.Unchecked`: the conversion from a bit pattern to `IEEE_Float_64`) |
 | `ada/src/token/` | `Wuffs.Base.Tokens`, `Wuffs.Base.UTF8`: token values, token-buffer cursors and UTF-8 for the json/cbor token decoders, hand-written (`ada/wuffs_token.gpr`) | **yes, proved** |
 | `ada/src/runtime/` | `Wuffs.Runtime.*`, glue the generated code needs that SPARK cannot express (slice handles, interfaces) | no |
 | `ada/gen/` | generator output, `Wuffs.Std.<pkg>` (checked in); `scalar/` and `simd/` hold the six packages that differ | no |
@@ -83,9 +84,12 @@ that a reviewer accepted. Functional correctness is covered by tests against
 upstream's C output on `wuffs/test/data`, not by proof.
 
 Prover effort is bounded by a **step limit, not wall-clock time** (decided by
-the project lead), so a proof passes or fails identically on a loaded or slow
-machine. The limit lives in the `Prove` package of each proved project and is
-set with margin over the largest step count any check needs.
+the project lead), so that a proof does not depend on how loaded or slow the
+machine is. The limit is set with margin over the largest step count any
+check needs. A 600-second timeout per prover attempt is a backstop only: the
+step limit does not bound every prover (see "Known follow-ups"), and without
+it a prover that stops counting steps never returns. Both live in
+`Proof_Switches` in `ada/wuffs_common.gpr`.
 
 **Aliasing.** SPARK assumes distinct array parameters do not overlap, but the
 C functions being replaced are `memmove`s and Wuffs code does copy within one
@@ -294,6 +298,24 @@ From the review of generator milestone 4a; none affects generated `std` code.
   first 8 bytes of the decoder object.
 * `Wuffs.Base.UTF8.Valid_UTF_8_Length` belongs with the IO package; it lives
   in `ada/src/token` because the IO package was frozen when it was written.
+* String conversions (`ada/src/strconv`): results equal upstream's C built
+  for x86-64 (SSE2) in the default rounding mode; the Ada uses no
+  floating-point arithmetic, so it does not follow a C build under another
+  rounding mode or with x87 excess precision. Upstream's bugs are reproduced,
+  not fixed, and are described in `ada/tests_strconv/doc/UPSTREAM-BUGS.md`
+  (a leading zero digit after `0_` with underscores and multiple leading
+  zeroes allowed gives wrong doubles; `.0` is rejected; right alignment is
+  ignored for Inf and NaN). Not proved: the fallback's left-shift loop has
+  one exit the C lacks, for a state (no digits left) argued unreachable, in
+  which the C would not terminate. Three test mutants (F07, F14, R07b) are
+  argued equivalent, not proved so.
+* Proofs: the step limit does not bound every prover. CVC5 has been seen to
+  overrun it and alt-ergo to ignore it (a from-clean run of the string
+  conversions hung until two loops were given invariants). Every check of
+  `ada/src/strconv` is now proved by CVC5 or Z3 alone, but five checks of the
+  base library (`wuffs-base-ranges.ads:89, 147, 205, 259`,
+  `wuffs-base-slices.ads:66`) are proved only by alt-ergo; if it stalled
+  there, the 600-second backstop would turn the hang into an unproved check.
 * JPEG: the reference is upstream's *scalar* C build. Upstream's AVX2 IDCT
   saturates in 16-bit lanes where its scalar IDCT wraps, so the two upstream
   builds give different pixels for out-of-range coefficients in corrupt

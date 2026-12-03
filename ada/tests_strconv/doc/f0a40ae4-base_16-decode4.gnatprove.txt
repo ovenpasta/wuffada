@@ -1,0 +1,14 @@
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+ medium: postcondition might fail, cannot prove Result.Status = (if not Src_Closed then Suspension_Short_Read elsif Src'Length mod 4 /= 0 then Error_Bad_Data else Ok_Status)
+--> wuffs-base-strconv-base16.ads:73:29
+   73 |                       and then Result.Status =
+      |                                ^~~~~~~~~~~~~~~
+      :
+   76 |                          else Ok_Status))
+      |                          ~~~~~~~~~~~~~~~
+      + provers reached step and memory limit before completing the proof
+Summary logged in SCRATCH_DIR/obj/strconv/checked/gnatprove/gnatprove.out
+gnatprove: unproved check messages considered as errors
+ERROR: Command ["gnatprove", "-P", "SCRATCH_DIR/wuffs_strconv.gpr", "-u", "wuffs-base-strconv-base16.adb"] exited with code 1

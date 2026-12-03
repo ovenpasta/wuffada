@@ -21,9 +21,12 @@ abstract project Wuffs_Common is
    YCCK_Switches := Switches & ("-O3");
 
    --  GNATprove switches shared by every proved project.  Prover effort is
-   --  bounded by steps, not wall-clock time, so a proof passes or fails the
-   --  same way on a loaded or slow machine (docs/DESIGN.md).  The largest
-   --  step count any check has needed is about 41000.
-   Proof_Switches := ("--level=2", "--timeout=0", "--steps=100000", "--mode=all",
+   --  bounded by steps, not wall-clock time, so that a proof does not depend
+   --  on how loaded or slow the machine is (docs/DESIGN.md).  The largest
+   --  step count any check has needed is about 41000.  The timeout is only
+   --  a backstop: CVC5 can overrun the step limit and alt-ergo can ignore
+   --  it, and without one such a prover never returns.  The slowest prover
+   --  attempt seen on a check that passes took about 190 seconds.
+   Proof_Switches := ("--level=2", "--timeout=600", "--steps=100000", "--mode=all",
                       "--checks-as-errors=on", "-j0");
 end Wuffs_Common;

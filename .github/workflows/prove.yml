@@ -20,3 +20,5 @@ jobs:
         run: cd ada/prove && alr --non-interactive exec -- gnatprove -P ../wuffs_ycck.gpr
       - name: Token and UTF-8 library
         run: cd ada/prove && alr --non-interactive exec -- gnatprove -P ../wuffs_token.gpr
+      - name: String conversions library
+        run: cd ada/prove && alr --non-interactive exec -- gnatprove -P ../wuffs_strconv.gpr

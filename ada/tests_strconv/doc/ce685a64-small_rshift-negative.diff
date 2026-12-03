@@ -1,0 +1,10 @@
+--- a/src/strconv/wuffs-base-strconv-hpd-shifts.adb
++++ b/src/strconv/wuffs-base-strconv-hpd-shifts.adb
+@@ -248,6 +248,7 @@
+          --  After the shift, H's number is effectively zero.
+          H.Num_Digits := 0;
+          H.Decimal_Point := 0;
++         H.Negative := False;
+          H.Truncated := False;
+          return;
+       end if;

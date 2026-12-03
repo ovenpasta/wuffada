@@ -1,0 +1,18 @@
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> wuffs-base-strconv-int_conv.adb:57:37
+
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> wuffs-base-strconv-int_conv.adb:83:37
+
+ medium: range check might fail, cannot prove upper bound for R.Value
+--> wuffs-base-strconv-int_conv.adb:208:73
+  208 |             return (Status => Ok_Status, Value => -Interfaces.Integer_64 (R.Value));
+      |                                                                           ~^~~~~~
+      + reason for check: value must be convertible to the target type of the conversion
+      + provers reached step limit before completing the proof
+Summary logged in SCRATCH_DIR/obj/strconv/checked/gnatprove/gnatprove.out
+gnatprove: unproved check messages considered as errors
+ERROR: Command ["gnatprove", "-P", "SCRATCH_DIR/wuffs_strconv.gpr", "-u", "wuffs-base-strconv-int_conv.adb"] exited with code 1

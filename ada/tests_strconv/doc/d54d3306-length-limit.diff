@@ -1,0 +1,57 @@
+--- a/src/strconv/wuffs-base-strconv-float_conv.adb
++++ b/src/strconv/wuffs-base-strconv-float_conv.adb
+@@ -212,11 +212,7 @@
+       Result : Result_F64;
+       Done   : Boolean;
+    begin
+-      if S'Length >= 256 then
+-         if S'Length > Parse_Number_Slice_Len_Max_Incl then
+-            return (Status => Error_Bad_Argument_Length_Too_Long, Bits => 0);
+-         end if;
+-      else
++      if S'Length < 256 then
+          Fast_Path (S, Options, Result, Done);
+          if Done then
+             return Result;
+--- a/src/strconv/wuffs-base-strconv-float_conv.ads
++++ b/src/strconv/wuffs-base-strconv-float_conv.ads
+@@ -45,8 +45,6 @@
+      Post => (Parse_Number_F64'Result.Status = Ok_Status
+               or else Parse_Number_F64'Result.Status = Error_Bad_Argument
+               or else Parse_Number_F64'Result.Status = Error_Bad_Argument_Length_Too_Long)
+-       and then (Parse_Number_F64'Result.Status = Error_Bad_Argument_Length_Too_Long)
+-                  = (S'Length > Parse_Number_Slice_Len_Max_Incl)
+        and then (if S'Length = 0 then Parse_Number_F64'Result.Status = Error_Bad_Argument)
+        and then (if Parse_Number_F64'Result.Status /= Ok_Status
+                  then Parse_Number_F64'Result.Bits = 0);
+--- a/src/strconv/wuffs-base-strconv-f64_slow.ads
++++ b/src/strconv/wuffs-base-strconv-f64_slow.ads
+@@ -24,7 +24,6 @@
+    --  (wuffs_private_impl__high_prec_dec__to_f64, the rest of this body).
+    procedure Fallback (S : Bytes; Options : U32; Result : out Result_F64) with
+      Always_Terminates,
+-     Pre  => S'Length <= Parse_Number_Slice_Len_Max_Incl,
+      Post => (Result.Status = Ok_Status
+               or else (Result.Status = Error_Bad_Argument and then Result.Bits = 0))
+        and then (if S'Length = 0 then Result.Status = Error_Bad_Argument);
+--- a/src/strconv/wuffs-base-strconv-hpd-parsing.ads
++++ b/src/strconv/wuffs-base-strconv-hpd-parsing.ads
+@@ -11,7 +11,6 @@
+    --  from overflowing.
+    procedure Parse (H : in out Decimal; S : Bytes; Options : U32; Status : out Wuffs.Status) with
+      Always_Terminates,
+-     Pre  => S'Length <= Parse_Number_Slice_Len_Max_Incl,
+      Post => (Status = Ok_Status or else Status = Error_Bad_Argument)
+        and then (if S'Length = 0 then Status = Error_Bad_Argument)
+        and then H.Decimal_Point in -(Decimal_Point_Range + 1) .. Decimal_Point_Range + 1
+--- a/src/strconv/wuffs-base-strconv-hpd-parsing.adb
++++ b/src/strconv/wuffs-base-strconv-hpd-parsing.adb
+@@ -212,7 +212,7 @@
+          end loop;
+       end if;
+ 
+-      pragma Assert (P in 0 .. Q and then Offset (abs DP) <= P and then Q <= 16#F_FFFF#);
++      pragma Assert (P in 0 .. Q and then Offset (abs DP) <= P);
+ 
+       --  after_exp:
+       if Next = After_Exp then

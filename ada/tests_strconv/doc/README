@@ -1,0 +1,182 @@
+Did SPARK catch upstream's recent base library bug?
+====================================================
+
+On 30 November 2026, in a comment on https://github.com/google/wuffs/issues/297,
+the Wuffs maintainer asked "Did SPARK catch this recent base library bug?",
+linking commit 9d41525a2f4c6b3f99739b72c43ef57be57b0215 ("base: don't read
+past the end of the slice in parse_number_{u64,f64}", 19 October 2026).
+
+The accurate answer is no, not at the time, and yes, for that class of bug:
+
+  * When he asked, the string-conversion code (wuffs/internal/cgen/base/
+    {intconv,floatconv}-submodule*.c) had not been ported to Ada at all, so
+    nothing had been run on it.
+  * It was ported afterwards (ada/src/strconv), from a Wuffs tree that
+    already contained 9d41525a's fix.  So the proof never found the bug in
+    the course of the port.
+  * Putting the pre-9d41525a logic back into the port, as an experiment,
+    makes GNATprove report unproved checks exactly at the out-of-bounds
+    reads that the fix removed (the messages are below; the diffs and the
+    full outputs are in this directory).  The port with the fix proves
+    with no unproved check.
+  * That is what a proof of absence of run-time errors does: it catches
+    out-of-bounds reads and writes, overflows and division by zero on every
+    input.  It does not catch a wrong result, unless a contract states
+    what the result must be; the table below shows both kinds.
+
+The other diffs here reintroduce older upstream bugs in the same way.
+
+Each *.diff reintroduces one historical bug of
+wuffs/internal/cgen/base/{intconv,floatconv}-submodule*.c into the proved
+Ada (as the Ada equivalent of the old C, nothing else changed), and each
+*.gnatprove.txt is what GNATprove 16.1 then reported, with the project's
+proof switches (--level=2 --steps=100000 --timeout=0, ada/wuffs_common.gpr).
+The unmodified tree proves with "all checks proved".
+
+To reproduce one (from the repository root; the scratch directory must not
+exist, and is left behind):
+
+    ada/tests_strconv/doc/reproduce.sh ada/tests_strconv/doc/9d41525a-parse_number_u64.diff SCRATCH_DIR
+
+reproduce.sh copies ada/src/{root,base,strconv} and the project files into
+the scratch directory, applies the diff there and runs
+"gnatprove -P SCRATCH/wuffs_strconv.gpr -u UNITS" (the units the diff
+touches) from ada/prove, under "timeout 3600".  Each run takes a few
+minutes: a check that cannot be proved keeps the provers busy up to the
+step limit.  No counterexample was produced for any of the messages below
+("provers reached step limit", for some checks "step and memory limit").
+The recorded outputs were made on the current tree (December 2026).
+
+The table says which reintroduced bugs GNATprove flags: the run-time
+errors, and the wrong results only where a contract states the result.
+
+Bug (upstream fix)    | Kind             | GNATprove on the reintroduced logic
+----------------------+------------------+--------------------------------------------
+9d41525a, u64 parser  | out-of-bounds    | FLAGGED: precondition of Decimal (first digit
+                      | read             | inside S) at the "0x"/"0d" fall-through
+9d41525a, f64 parser  | out-of-bounds    | FLAGGED: every read of *p that lost its p < q
+                      | read             | test (sign, first digit, exponent sign)
+d54d3306, no length   | int32 overflow   | FLAGGED: overflow of the decimal point
+limit                 | (signed, UB)     | (DP + 1, DP - 1, DP + Exp_Sign * Exp)
+a83b5cab,             | signed overflow  | FLAGGED: range check on Integer_64 (R.Value)
+-(int64_t)2**63       | (UB)             | for R.Value = 2**63
+c99f5af9, 801 digits  | wrong result     | not flagged: all checks proved
+before '.'            |                  |
+4be865da, exponent    | wrong result     | not flagged: all checks proved
+bound too small       |                  |
+f0a40ae4, decode4     | wrong status     | flagged only by the functional postcondition
+partial chunk         |                  | that states decode4's status formula
+ce685a64, sign lost   | wrong result     | flagged only by the postcondition
+on underflow          | (-0 became +0)   | "H.Negative = H.Negative'Old", which the
+                      |                  | proof of the callers needs anyway
+
+The files, one diff and one output per bug:
+
+9d41525a-parse_number_u64.diff / .gnatprove.txt
+    Before 9d41525a, parse_number_u64 handled a bare "0x" or "0d" prefix
+    (nothing after it) by falling out of the prefix tests into
+    "if (options & ALLOW_MULTIPLE_LEADING_ZEROES) goto decimal;", and
+    decimal: read *p++ with p == q, one byte past the slice.  The diff
+    removes the two "return Bad_Argument;" that the fix added, so control
+    falls through in the same way.  GNATprove:
+
+        medium: precondition might fail
+        --> wuffs-base-strconv-int_conv.adb:165:20
+          165 |                return Decimal (P);
+
+    Decimal (From) has the precondition From in 0 .. Q - 1 (the first digit
+    is inside S); it is the Ada form of the C's unchecked *p++.  This is
+    the line the C fix changed.
+
+9d41525a-parse_number_f64.diff / .gnatprove.txt
+    Before 9d41525a, the high-precision parser checked p < q only inside
+    the ALLOW_UNDERSCORES loops: without that option, "" , "+", "-" and
+    "1e" read *p one past the slice (after the leading underscores, after
+    the sign and after 'e').  The diff makes the three checks depend on
+    the option again (and removes two proof aids that stated the fixed
+    behaviour).  GNATprove reports the precondition of At_P (P in 0 .. Q -
+    1: the C's *p) at every read the old code did without the test:
+
+        hpd-parsing.adb:82   if Is_Byte (At_P, '+') or else Is_Byte (At_P, '-')   (sign)
+        hpd-parsing.adb:95, 120, 121, 128, 169   (first digit / separator)
+        hpd-parsing.adb:242, 244   (exponent sign after 'e')
+
+    and, as consequences, the loop invariants and assertions that relied on
+    P < Q there (lines 100, 134, 179, 249) and the postcondition "empty
+    input is Error_Bad_Argument".
+
+d54d3306-length-limit.diff / .gnatprove.txt
+    Before d54d3306, parse_number_f64 had no length limit
+    (SLICE_LEN_MAX_INCL): the parser's int32_t decimal point is
+    incremented per digit beyond 800 and decremented per leading zero
+    after the separator, so an input of more than 2**31 bytes overflows it
+    (signed overflow, undefined behaviour in C).  The diff removes the
+    length test and the preconditions that carry it.  GNATprove:
+
+        overflow check might fail, cannot prove upper bound for DP + 1           (line 145)
+        overflow check might fail, cannot prove lower bound for DP - 1           (line 190)
+        overflow check might fail, cannot prove lower bound for DP + Exp_Sign * Exp   (line 266)
+
+    (and the abs DP of two proof aids, lines 181 and 215).
+
+a83b5cab-parse_number_i64.diff / .gnatprove.txt
+    Before a83b5cab, parse_number_i64 returned -(int64_t)(r.value) for
+    every r.value up to 2**63, so "-9223372036854775808" negated INT64_MIN
+    (signed overflow; oss-fuzz 37191).  GNATprove:
+
+        medium: range check might fail, cannot prove upper bound for R.Value
+        --> wuffs-base-strconv-int_conv.adb:208:73
+
+c99f5af9-801-digits.diff / .gnatprove.txt
+    Before c99f5af9, digits beyond the 800th before the separator did not
+    move the decimal point, so "1222...222e-805" (805 twos) parsed as a
+    much smaller number.  A wrong value, not a run-time error: "Success:
+    all checks proved (131 checks)".  The tests catch it (upstream's
+    expected value for that input, and the Parse_F64_Long sweep).
+
+4be865da-exp-large.diff / .gnatprove.txt
+    Before 4be865da, exponents were saturated at 2047 + 800, too small to
+    cancel 30000 leading zeroes: "0.000...0001e30001" parsed as 0 instead
+    of 1.  A wrong value: "Success: all checks proved (132 checks)".  The
+    tests catch it.
+
+f0a40ae4-base_16-decode4.diff / .gnatprove.txt
+    Before f0a40ae4, decode4's closed-source test was "src.len & 1" (copied
+    from decode2), so a 6-byte "\xa9\x" returned Ok with 2 bytes left
+    over.  A wrong status, not a run-time error.  GNATprove reports it only
+    because the Ada's postcondition states decode4's documented status:
+
+        medium: postcondition might fail, cannot prove Result.Status = (if not
+        Src_Closed then Suspension_Short_Read elsif Src'Length mod 4 /= 0 then
+        Error_Bad_Data else Ok_Status)
+
+    With only the safety part of the contract it would prove.
+
+ce685a64-small_rshift-negative.diff / .gnatprove.txt
+    Before ce685a64, small_rshift cleared the sign when the high-precision
+    decimal underflowed to zero there, so such a negative number came out
+    as +0 instead of -0 (upstream's commit has no test input).  A wrong
+    value.  GNATprove reports it only because Small_Rshift's postcondition
+    says that the sign is unchanged (a fact the callers' proofs need):
+
+        medium: postcondition might fail, cannot prove H.Negative = H.Negative'Old
+
+Not reproduced: 57d47c63 ("Fix etc__high_prec_dec__to_f64 shift amount",
+2020) changed an algorithm that has since been rewritten (the shift loop
+it fixed no longer exists), so reintroducing it is not a small change.
+It, too, produced wrong values, not run-time errors.
+
+Equality with the C
+-------------------
+
+The Ada is required to return what upstream's C returns, bit for bit,
+including the C's own bugs (UPSTREAM-BUGS.md).  "The C" means
+wuffs/release/c/wuffs-unsupported-snapshot.c built for x86-64 (SSE2
+floating point, no x87 excess precision) and run in the default rounding
+mode (round to nearest, ties to even), with gcc and with clang (-O2, ASan
+and UBSan): tests_strconv/oracle/regen.sh builds the oracle with both and
+refuses to write expected values unless their outputs are identical.  On
+other targets or in another rounding mode the C itself can give other
+results for the same text (UPSTREAM-BUGS.md, (e)), and the Ada does not
+follow it there.  The comparison covers the inputs of the sweeps in
+tests_strconv (oracle/oracle.c), not every input.

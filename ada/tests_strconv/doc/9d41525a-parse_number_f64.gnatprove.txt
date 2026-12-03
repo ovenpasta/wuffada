@@ -1,0 +1,95 @@
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+ medium: precondition might fail
+--> wuffs-base-strconv-hpd-parsing.adb:82:19
+   82 |          if Is_Byte (At_P, '+') or else Is_Byte (At_P, '-') then
+      |                      ^~~~
+      + provers reached step limit before completing the proof
+
+ medium: precondition might fail
+--> wuffs-base-strconv-hpd-parsing.adb:82:47
+   82 |          if Is_Byte (At_P, '+') or else Is_Byte (At_P, '-') then
+      |                                                  ^~~~
+      + provers reached step limit before completing the proof
+
+ medium: precondition might fail
+--> wuffs-base-strconv-hpd-parsing.adb:83:33
+   83 |             H.Negative := Is_Byte (At_P, '-');
+      |                                    ^~~~
+      + provers reached step limit before completing the proof
+
+ medium: precondition might fail
+--> wuffs-base-strconv-hpd-parsing.adb:95:19
+   95 |          if Is_Byte (At_P, '0')
+      |                      ^~~~
+      + provers reached step limit before completing the proof
+
+ medium: loop invariant might fail in first iteration, cannot prove P in 1 .. Q
+--> wuffs-base-strconv-hpd-parsing.adb:100:36
+  100 |                pragma Loop_Invariant (P in 1 .. Q and then ND = 0 and then DP = 0);
+      |                                       ^~~~~~~~~~~
+      + provers reached step limit before completing the proof
+
+ medium: precondition might fail
+--> wuffs-base-strconv-hpd-parsing.adb:120:23
+  120 |          elsif Is_Digit (At_P) then
+      |                          ^~~~
+      + provers reached step limit before completing the proof
+
+ medium: precondition might fail
+--> wuffs-base-strconv-hpd-parsing.adb:121:22
+  121 |             if Is_Byte (At_P, '0') then
+      |                         ^~~~
+      + provers reached step limit before completing the proof
+
+ medium: precondition might fail
+--> wuffs-base-strconv-hpd-parsing.adb:128:46
+  128 |                H.Digit (ND) := U8 (Digit_Value (At_P));
+      |                                                 ^~~~
+      + provers reached step limit before completing the proof
+
+ medium: assertion might fail, cannot prove P in 0 .. Q
+--> wuffs-base-strconv-hpd-parsing.adb:134:25
+  134 |             pragma Assert (P in 0 .. Q and then ND <= DP and then DP >= 0 and then Offset (DP) <= P);
+      |                            ^~~~~~~~~~~
+      + provers reached step limit before completing the proof
+
+ medium: precondition might fail
+--> wuffs-base-strconv-hpd-parsing.adb:169:13
+  169 |          elsif At_P = Sep then
+      |                ^~~~
+      + provers reached step limit before completing the proof
+
+ medium: assertion might fail, cannot prove P in 0 .. Q
+--> wuffs-base-strconv-hpd-parsing.adb:179:22
+  179 |          pragma Assert (P in 0 .. Q and then Offset (abs DP) <= P);
+      |                         ^~~~~~~~~~~
+      + provers reached step and memory limit before completing the proof
+
+ medium: precondition might fail
+--> wuffs-base-strconv-hpd-parsing.adb:242:25
+  242 |                if Is_Byte (At_P, '+') then
+      |                            ^~~~
+      + provers reached step limit before completing the proof
+
+ medium: precondition might fail
+--> wuffs-base-strconv-hpd-parsing.adb:244:28
+  244 |                elsif Is_Byte (At_P, '-') then
+      |                               ^~~~
+      + provers reached step and memory limit before completing the proof
+
+ medium: assertion might fail
+--> wuffs-base-strconv-hpd-parsing.adb:249:28
+  249 |                pragma Assert (P in 0 .. Q);
+      |                               ^~~~~~~~~~~
+      + provers reached step limit before completing the proof
+
+ medium: postcondition might fail, cannot prove Status = Error_Bad_Argument
+--> wuffs-base-strconv-hpd-parsing.ads:16:39
+   16 |           and then (if S'Length = 0 then Status = Error_Bad_Argument)
+      |                                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+      + provers reached step limit before completing the proof
+Summary logged in SCRATCH_DIR/obj/strconv/checked/gnatprove/gnatprove.out
+gnatprove: unproved check messages considered as errors
+ERROR: Command ["gnatprove", "-P", "SCRATCH_DIR/wuffs_strconv.gpr", "-u", "wuffs-base-strconv-hpd-parsing.adb"] exited with code 1

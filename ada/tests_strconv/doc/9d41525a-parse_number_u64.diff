@@ -1,0 +1,18 @@
+--- a/src/strconv/wuffs-base-strconv-int_conv.adb
++++ b/src/strconv/wuffs-base-strconv-int_conv.adb
+@@ -152,7 +152,6 @@
+             if P < Q then
+                return Hexadecimal (P);
+             end if;
+-            return Bad_Argument;
+ 
+          elsif Is_Byte (At_P (P), 'd') or else Is_Byte (At_P (P), 'D') then
+             P := P + 1;
+@@ -160,7 +159,6 @@
+             if P < Q then
+                return Decimal (P);
+             end if;
+-            return Bad_Argument;
+          end if;
+ 
+          if Leading_Zeroes then

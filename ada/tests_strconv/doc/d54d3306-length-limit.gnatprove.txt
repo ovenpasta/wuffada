@@ -1,0 +1,44 @@
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> wuffs-base-strconv-f64_slow.adb:199:34
+ medium: overflow check might fail, cannot prove upper bound for DP + 1
+--> wuffs-base-strconv-hpd-parsing.adb:145:28
+  145 |                      DP := DP + 1;
+      |                            ~~~^~~
+      + reason for check: result of addition must fit in a 32-bits machine integer
+      + provers reached step and memory limit before completing the proof
+
+ medium: overflow check might fail, cannot prove upper bound for abs DP
+--> wuffs-base-strconv-hpd-parsing.adb:181:65
+  181 |                pragma Loop_Invariant (P in 0 .. Q and then Offset (abs DP) <= P);
+      |                                                                    ^~~~~~
+      + reason for check: result of absolute value must fit in a 32-bits machine integer
+      + possible fix: use pragma Overflow_Mode or switch -gnato13 or unit SPARK.Big_Integers
+      + provers reached step limit before completing the proof
+
+ medium: overflow check might fail, cannot prove lower bound for DP - 1
+--> wuffs-base-strconv-hpd-parsing.adb:190:28
+  190 |                      DP := DP - 1;
+      |                            ~~~^~~
+      + reason for check: result of subtraction must fit in a 32-bits machine integer
+      + provers reached step limit before completing the proof
+
+ medium: overflow check might fail, cannot prove upper bound for abs DP
+--> wuffs-base-strconv-hpd-parsing.adb:215:51
+  215 |          pragma Assert (P in 0 .. Q and then Offset (abs DP) <= P);
+      |                                                      ^~~~~~
+      + reason for check: result of absolute value must fit in a 32-bits machine integer
+      + possible fix: use pragma Overflow_Mode or switch -gnato13 or unit SPARK.Big_Integers
+      + provers reached step limit before completing the proof
+
+ medium: overflow check might fail, cannot prove lower bound for DP + Exp_Sign * Exp
+--> wuffs-base-strconv-hpd-parsing.adb:266:22
+  266 |                DP := DP + Exp_Sign * Exp;
+      |                      ~~~^~~~~~~~~~~~~~~~
+      + reason for check: result of addition must fit in a 32-bits machine integer
+      + provers reached step and memory limit before completing the proof
+Summary logged in SCRATCH_DIR/obj/strconv/checked/gnatprove/gnatprove.out
+gnatprove: unproved check messages considered as errors
+ERROR: Command ["gnatprove", "-P", "SCRATCH_DIR/wuffs_strconv.gpr", "-u", "wuffs-base-strconv-f64_slow.adb", "wuffs-base-strconv-float_conv.adb", "wuffs-base-strconv-hpd-parsing.adb"] exited with code 1

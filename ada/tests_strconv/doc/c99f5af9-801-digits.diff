@@ -1,0 +1,18 @@
+--- a/src/strconv/wuffs-base-strconv-hpd-parsing.adb
++++ b/src/strconv/wuffs-base-strconv-hpd-parsing.adb
+@@ -141,12 +141,9 @@
+                   H.Digit (ND) := U8 (Digit_Value (At_P));
+                   ND := ND + 1;
+                   DP := ND;
+-               else
+-                  DP := DP + 1;
+-                  if not Is_Byte (At_P, '0') then
+-                     --  Long-tail non-zeroes set the truncated bit.
+-                     H.Truncated := True;
+-                  end if;
++               elsif not Is_Byte (At_P, '0') then
++                  --  Long-tail non-zeroes set the truncated bit.
++                  H.Truncated := True;
+                end if;
+             elsif At_P = Sep then
+                P := P + 1;

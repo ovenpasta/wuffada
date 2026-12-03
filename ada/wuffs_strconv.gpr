@@ -1,0 +1,23 @@
+--  The SPARK-proved string-conversion part of the base library
+--  (ada/src/strconv): number parsing and rendering, IEEE 754 bit helpers,
+--  base-16 and base-64 (Wuffs.Base.Strconv.*), a port of Wuffs' C
+--  strconv code.  It builds on, and re-proves together with, the frozen
+--  core (src/base).
+--
+--    cd prove && alr exec -- gnatprove -P ../wuffs_strconv.gpr
+with "wuffs_common.gpr";
+project Wuffs_Strconv is
+   for Source_Dirs use ("src/root", "src/base", "src/strconv");
+   for Object_Dir use "obj/strconv/" & Wuffs_Common.Profile;
+   for Create_Missing_Dirs use "True";
+   package Compiler is
+      for Default_Switches ("Ada") use Wuffs_Common.Switches;
+   end Compiler;
+   package Prove is
+      --  Level 2 (provers cvc5, z3, altergo), but with a step limit in place
+      --  of the level's 5 second prover timeout, so that a check is proved or
+      --  not regardless of how busy the machine is.  The same limit is in
+      --  the other proved projects (wuffs_common.gpr).
+      for Proof_Switches ("Ada") use Wuffs_Common.Proof_Switches;
+   end Prove;
+end Wuffs_Strconv;
