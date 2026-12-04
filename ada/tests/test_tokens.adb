@@ -193,12 +193,12 @@ procedure Test_Tokens is
             for I in 0 .. Json_Quirks_Count - 1 loop
                if (Quirks and Interfaces.Shift_Left (1, I)) /= 0 then
                   Test_Support.Check
-                    (TS.Json_Decoder.Set_Quirk (Json_Quirks_Base + Wuffs.U32 (I), 1)
+                    (TS.Json_Decoder.Set_Quirk_U64 (Json_Quirks_Base + Wuffs.U32 (I), 1)
                      = Wuffs.Ok_Status,
-                     "json set_quirk", I);
+                     "json set_quirk_u64", I);
                   Test_Support.Check_U64
-                    (TS.Json_Decoder.Get_Quirk (Json_Quirks_Base + Wuffs.U32 (I)), 1,
-                     "json get_quirk", I);
+                    (TS.Json_Decoder.Get_Quirk_U64 (Json_Quirks_Base + Wuffs.U32 (I)), 1,
+                     "json get_quirk_u64", I);
                end if;
             end loop;
          when Cbor =>
@@ -699,35 +699,56 @@ procedure Test_Tokens is
         (TS.Json_Decoder.Workbuf_Len = Wuffs.Base.Ranges.Make_Range_II_U64 (0, 0),
          "json workbuf_len");
       Test_Support.Check
-        (TS.Json_Decoder.Set_Quirk (Json_Quirks_Base + Json_Quirks_Count, 1)
-         = Wuffs.Base.Error_Unsupported_Option, "json set_quirk beyond the last");
+        (TS.Json_Decoder.Set_Quirk_U64 (Json_Quirks_Base + Json_Quirks_Count, 1)
+         = Wuffs.Base.Error_Unsupported_Option, "json set_quirk_u64 beyond the last");
       Test_Support.Check
-        (TS.Json_Decoder.Set_Quirk (Json_Quirks_Base - 1, 1) = Wuffs.Base.Error_Unsupported_Option,
-         "json set_quirk before the first");
+        (TS.Json_Decoder.Set_Quirk_U64 (Json_Quirks_Base - 1, 1)
+         = Wuffs.Base.Error_Unsupported_Option,
+         "json set_quirk_u64 before the first");
       Test_Support.Check_U64
-        (TS.Json_Decoder.Get_Quirk (Json_Quirks_Base - 1), 0, "json get_quirk");
+        (TS.Json_Decoder.Get_Quirk_U64 (Json_Quirks_Base - 1), 0, "json get_quirk_u64");
       Test_Support.Check
-        (TS.Json_Decoder.Set_Quirk (Wuffs.Std.Json.QUIRK_REPLACE_INVALID_UNICODE, 7)
+        (TS.Json_Decoder.Set_Quirk_U64 (Wuffs.Std.Json.QUIRK_REPLACE_INVALID_UNICODE, 7)
          = Wuffs.Ok_Status,
-         "json set_quirk");
+         "json set_quirk_u64");
+      Test_Support.Check_U64
+        (TS.Json_Decoder.Get_Quirk_U64 (Wuffs.Std.Json.QUIRK_REPLACE_INVALID_UNICODE), 1,
+         "json get_quirk_u64 1");
+      Test_Support.Check
+        (TS.Json_Decoder.Set_Quirk_U64 (Wuffs.Std.Json.QUIRK_REPLACE_INVALID_UNICODE, 0)
+         = Wuffs.Ok_Status,
+         "json set_quirk_u64 0");
+      Test_Support.Check_U64
+        (TS.Json_Decoder.Get_Quirk_U64 (Wuffs.Std.Json.QUIRK_REPLACE_INVALID_UNICODE), 0,
+         "json get_quirk_u64 0");
+      --  The deprecated Set_Quirk and Get_Quirk call the _U64 ones.
+      Test_Support.Check
+        (TS.Json_Decoder.Set_Quirk (Wuffs.Std.Json.QUIRK_REPLACE_INVALID_UNICODE, 1)
+         = Wuffs.Ok_Status,
+         "json set_quirk (deprecated)");
+      Test_Support.Check_U64
+        (TS.Json_Decoder.Get_Quirk_U64 (Wuffs.Std.Json.QUIRK_REPLACE_INVALID_UNICODE), 1,
+         "json set_quirk (deprecated): get_quirk_u64");
       Test_Support.Check_U64
         (TS.Json_Decoder.Get_Quirk (Wuffs.Std.Json.QUIRK_REPLACE_INVALID_UNICODE), 1,
-         "json get_quirk 1");
+         "json get_quirk (deprecated)");
       Test_Support.Check
-        (TS.Json_Decoder.Set_Quirk (Wuffs.Std.Json.QUIRK_REPLACE_INVALID_UNICODE, 0)
-         = Wuffs.Ok_Status,
-         "json set_quirk 0");
-      Test_Support.Check_U64
-        (TS.Json_Decoder.Get_Quirk (Wuffs.Std.Json.QUIRK_REPLACE_INVALID_UNICODE), 0,
-         "json get_quirk 0");
+        (TS.Json_Decoder.Set_Quirk_Bytes (Wuffs.Std.Json.QUIRK_REPLACE_INVALID_UNICODE, [49])
+         = Wuffs.Base.Error_Unsupported_Option,
+         "json set_quirk_bytes");
       Wuffs.Std.Cbor.Initialize (TS.Cbor_Decoder);
       Test_Support.Check
         (TS.Cbor_Decoder.Workbuf_Len = Wuffs.Base.Ranges.Make_Range_II_U64 (0, 0),
          "cbor workbuf_len");
       Test_Support.Check
-        (TS.Cbor_Decoder.Set_Quirk (Json_Quirks_Base, 1) = Wuffs.Base.Error_Unsupported_Option,
-         "cbor set_quirk");
-      Test_Support.Check_U64 (TS.Cbor_Decoder.Get_Quirk (Json_Quirks_Base), 0, "cbor get_quirk");
+        (TS.Cbor_Decoder.Set_Quirk_U64 (Json_Quirks_Base, 1) = Wuffs.Base.Error_Unsupported_Option,
+         "cbor set_quirk_u64");
+      Test_Support.Check_U64
+        (TS.Cbor_Decoder.Get_Quirk_U64 (Json_Quirks_Base), 0, "cbor get_quirk_u64");
+      Test_Support.Check
+        (TS.Cbor_Decoder.Set_Quirk_Bytes (Json_Quirks_Base, [1, 2])
+         = Wuffs.Base.Error_Unsupported_Option,
+         "cbor set_quirk_bytes");
    end Check_Lifecycle;
 
    Line : String renames TS.Line;

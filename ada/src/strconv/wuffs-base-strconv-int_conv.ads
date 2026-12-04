@@ -4,8 +4,10 @@
 --
 --  Parsing takes the whole of S (no partial parse, no whitespace):
 --
---    * decimal ("1234", or "0d1234" / "0D1234") or hexadecimal ("0x9aBC" /
---      "0X9aBC"), whichever S says;
+--    * decimal ("1234"); with Parse_Number_IXX_Allow_0D_Prefix also
+--      "0d1234" / "0D1234", and with Parse_Number_IXX_Allow_0X_Prefix
+--      hexadecimal "0x9aBC" / "0X9aBC" (without the option, such an S is
+--      rejected: upstream's a698cbde made the prefixes opt-in);
 --    * Parse_Number_I64 also takes one leading '+' or '-';
 --    * with Parse_Number_XXX_Allow_Underscores, '_' anywhere except inside
 --      the two-byte "0x" / "0d" prefix; without it, none;

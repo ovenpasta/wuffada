@@ -10,6 +10,8 @@
 --    with other arrays, another pixel buffer, an overlap or a corrupt meta,
 --    the call is rejected or fails cleanly;
 --  * an object passed for a null pointer is neither read nor written;
+--  * set_quirk_bytes's value (a read-only slice) likewise, and an empty
+--    array whose bounds are those of no slice is rejected;
 --  * a Boolean argument that holds neither False nor True is rejected (in
 --    the release profile only: with validity checks on, this program could
 --    not even make the call).
@@ -160,6 +162,26 @@ procedure Test_Entry is
    --  profile) and resumes it with other arguments.
    procedure Check_Tell_Me_More;
 
+   --  Set_Quirk_U64 and Set_Quirk_Bytes (upstream's 07f7d44e) of K's
+   --  object, through its interface.
+   function Quirk_U64 (K : Kind) return Wuffs.Status;
+
+   function Quirk_Bytes (K : Kind; V : Wuffs.Bytes) return Wuffs.Status;
+
+   --  Set_Quirk_Bytes with its value in the object (its last bytes, two
+   --  bytes after the tag and Magic, all of it): rejected, the object is
+   --  disabled and otherwise unchanged; with an array of its own, empty or
+   --  not, or an empty one that starts one past Wuffs.Index'Last: "#unsupported
+   --  option" (no std package has a bytes quirk); with an empty array whose
+   --  bounds are those of no slice (rule g in wuffs-runtime.ads):
+   --  rejected and disabled.  The object is Size bits at Address.
+   procedure Check_Quirk_Bytes (K : Kind; Address : System.Address; Size : Long_Long_Integer);
+
+   --  A reader whose position is the end of an array that ends at
+   --  Wuffs.Index'Last, or of an empty array that starts one past it: the
+   --  Targa decoder's `args.src.since` then starts one past Index'Last.
+   procedure Check_Since_At_End;
+
    procedure Initialize (K : Kind) is
    begin
       case K is
@@ -183,9 +205,9 @@ procedure Test_Entry is
             Wuffs.Std.Vp8.Initialize (IMS.Vp8_Decoder);
             Check
               (Wuffs.Is_Ok
-                 (IMS.Vp8_Decoder.Set_Quirk
+                 (IMS.Vp8_Decoder.Set_Quirk_U64
                     (A_Key => 3, A_Value => Wuffs.U64 (Tiny_Webp.VP8'Length) * 2 + 1)),
-               "vp8: set_quirk");
+               "vp8: set_quirk_u64");
          when Webp | Webp_L => Wuffs.Std.Webp.Initialize (IMS.Webp_Decoder);
       end case;
    end Initialize;
@@ -237,7 +259,7 @@ procedure Test_Entry is
       H.Update (Object (Object'Last - 3 .. Object'Last));
       Check (Unchanged (Object), "update with a part of the hasher: changed", Kind'Pos (K));
       Check
-        (H.Set_Quirk (A_Key => 1, A_Value => 1) = Disabled,
+        (H.Set_Quirk_U64 (A_Key => 1, A_Value => 1) = Disabled,
          "update with a part of the hasher: not disabled", Kind'Pos (K));
 
       Initialize (K);
@@ -246,7 +268,7 @@ procedure Test_Entry is
       Check (V = 0 and then Unchanged (Object), "update_u32 with a part of the hasher",
         Kind'Pos (K));
       Check
-        (H.Set_Quirk (A_Key => 1, A_Value => 1) = Disabled,
+        (H.Set_Quirk_U64 (A_Key => 1, A_Value => 1) = Disabled,
          "update_u32 with a part of the hasher: not disabled", Kind'Pos (K));
       --  All of the object, and an array that only starts in it.
       Initialize (K);
@@ -257,7 +279,7 @@ procedure Test_Entry is
       Arena := [others => Fill];
       V := H.Update_U32 (Arena (S .. S + 9));
       Check
-        (V /= 0 and then H.Set_Quirk (A_Key => 1, A_Value => 1) /= Disabled,
+        (V /= 0 and then H.Set_Quirk_U64 (A_Key => 1, A_Value => 1) /= Disabled,
          "update_u32 with an array of its own", Kind'Pos (K));
    end Check_Hasher;
 
@@ -323,7 +345,7 @@ procedure Test_Entry is
                     Empty, Full),
                   Object, "transform_io, dst in the object");
                Check
-                 (T.Set_Quirk (A_Key => 1, A_Value => 1) = Disabled,
+                 (T.Set_Quirk_U64 (A_Key => 1, A_Value => 1) = Disabled,
                   "transform_io, dst in the object: not disabled", Kind'Pos (K));
                if Resumed then
                   Suspend;
@@ -464,7 +486,7 @@ procedure Test_Entry is
                     (A_Dst => IC, A_Dst_Null => False, A_Src => In_Object, A_Src_Meta => SM),
                   Object, "decode_image_config, src in the object");
                Check
-                 (Dec.Set_Quirk (A_Key => 1, A_Value => 1) = Disabled,
+                 (Dec.Set_Quirk_U64 (A_Key => 1, A_Value => 1) = Disabled,
                   "decode_image_config, src in the object: not disabled", Kind'Pos (K));
             end;
          end loop;
@@ -507,7 +529,7 @@ procedure Test_Entry is
                   In_Object),
                Object, "decode_frame, workbuf in the object");
             Check
-              (Dec.Set_Quirk (A_Key => 1, A_Value => 1) = Disabled,
+              (Dec.Set_Quirk_U64 (A_Key => 1, A_Value => 1) = Disabled,
                "decode_frame, workbuf in the object: not disabled", Kind'Pos (K));
             Start (False);
             Rejected
@@ -529,7 +551,7 @@ procedure Test_Entry is
                   A_Src_Meta   => SM),
                Object, "tell_me_more, dst in the object");
             Check
-              (Dec.Set_Quirk (A_Key => 1, A_Value => 1) = Disabled,
+              (Dec.Set_Quirk_U64 (A_Key => 1, A_Value => 1) = Disabled,
                "tell_me_more, dst in the object: not disabled", Kind'Pos (K));
             Start (False);
             Rejected
@@ -598,7 +620,7 @@ procedure Test_Entry is
          Start (False);
          Dec.Set_Report_Metadata (A_Fourcc => 16#4943_4350#, A_Report => Bad_Boolean);
          Check
-           (Unchanged (Object) and then Dec.Set_Quirk (A_Key => 1, A_Value => 1) = Disabled,
+           (Unchanged (Object) and then Dec.Set_Quirk_U64 (A_Key => 1, A_Value => 1) = Disabled,
             "set_report_metadata, invalid Boolean", Kind'Pos (K));
       end if;
       Initialize (K);
@@ -728,7 +750,7 @@ procedure Test_Entry is
       begin
          Rejected (K, Status, Object, What);
          Check
-           (Dec.Set_Quirk (A_Key => 1, A_Value => 1) = Disabled, What, Kind'Pos (K),
+           (Dec.Set_Quirk_U64 (A_Key => 1, A_Value => 1) = Disabled, What, Kind'Pos (K),
              ": not disabled");
       end Resume_Rejected;
 
@@ -1014,7 +1036,7 @@ procedure Test_Entry is
          Check (St = Bad_Argument, What, -1, ": not rejected");
          Check (Sub_Unchanged, What, -1, ": the std/vp8 decoder was changed");
          Check
-           (Dec.Set_Quirk (A_Key => 1, A_Value => 1) = Disabled, What, -1, ": not disabled");
+           (Dec.Set_Quirk_U64 (A_Key => 1, A_Value => 1) = Disabled, What, -1, ": not disabled");
       end Check_Rejected;
 
       Mid : constant Wuffs.Index := Sub'Length / 2;
@@ -1134,7 +1156,7 @@ procedure Test_Entry is
       Rejected (Gif, Tell (Object (Object'Last - 255 .. Object'Last), Src), Object,
                 "tell_me_more resumed: dst in the object");
       Check
-        (Dec.Set_Quirk (A_Key => 1, A_Value => 1) = Disabled,
+        (Dec.Set_Quirk_U64 (A_Key => 1, A_Value => 1) = Disabled,
          "tell_me_more resumed: dst in the object: not disabled");
       Suspend;
       Rejected (Gif, Tell (Arena (D .. D + 255), Object (12 .. 44)), Object,
@@ -1170,6 +1192,144 @@ procedure Test_Entry is
 
    Cfg : PF.Pixel_Config;
    St  : Wuffs.Status;
+
+   function Quirk_U64 (K : Kind) return Wuffs.Status is
+   begin
+      case K is
+         when Adler32 => return Hasher (Adler32_Hasher).Set_Quirk_U64 (A_Key => 1, A_Value => 1);
+         when Crc32 => return Hasher (Crc32_Hasher).Set_Quirk_U64 (A_Key => 1, A_Value => 1);
+         when Lzw => return Transformer (DS.Lzw_Decoder).Set_Quirk_U64 (A_Key => 1, A_Value => 1);
+         when Deflate =>
+            return Transformer (DS.Deflate_Decoder).Set_Quirk_U64 (A_Key => 1, A_Value => 1);
+         when Zlib => return Transformer (DS.Zlib_Decoder).Set_Quirk_U64 (A_Key => 1, A_Value => 1);
+         when Gzip => return Transformer (DS.Gzip_Decoder).Set_Quirk_U64 (A_Key => 1, A_Value => 1);
+         when Netpbm =>
+            return Decoder (IMS.Netpbm_Decoder).Set_Quirk_U64 (A_Key => 1, A_Value => 1);
+         when Bmp => return Decoder (IMS.Bmp_Decoder).Set_Quirk_U64 (A_Key => 1, A_Value => 1);
+         when Gif => return Decoder (IMS.Gif_Decoder).Set_Quirk_U64 (A_Key => 1, A_Value => 1);
+         when Png => return Decoder (IMS.Png_Decoder).Set_Quirk_U64 (A_Key => 1, A_Value => 1);
+         when Wbmp => return Decoder (IMS.Wbmp_Decoder).Set_Quirk_U64 (A_Key => 1, A_Value => 1);
+         when Nie => return Decoder (IMS.Nie_Decoder).Set_Quirk_U64 (A_Key => 1, A_Value => 1);
+         when Targa => return Decoder (IMS.Targa_Decoder).Set_Quirk_U64 (A_Key => 1, A_Value => 1);
+         when Jpeg => return Decoder (IMS.Jpeg_Decoder).Set_Quirk_U64 (A_Key => 1, A_Value => 1);
+         when Vp8 => return Decoder (IMS.Vp8_Decoder).Set_Quirk_U64 (A_Key => 1, A_Value => 1);
+         when Webp | Webp_L =>
+            return Decoder (IMS.Webp_Decoder).Set_Quirk_U64 (A_Key => 1, A_Value => 1);
+      end case;
+   end Quirk_U64;
+
+   function Quirk_Bytes (K : Kind; V : Wuffs.Bytes) return Wuffs.Status is
+   begin
+      case K is
+         when Adler32 => return Hasher (Adler32_Hasher).Set_Quirk_Bytes (A_Key => 1, A_Value => V);
+         when Crc32 => return Hasher (Crc32_Hasher).Set_Quirk_Bytes (A_Key => 1, A_Value => V);
+         when Lzw => return Transformer (DS.Lzw_Decoder).Set_Quirk_Bytes (A_Key => 1, A_Value => V);
+         when Deflate =>
+            return Transformer (DS.Deflate_Decoder).Set_Quirk_Bytes (A_Key => 1, A_Value => V);
+         when Zlib =>
+            return Transformer (DS.Zlib_Decoder).Set_Quirk_Bytes (A_Key => 1, A_Value => V);
+         when Gzip =>
+            return Transformer (DS.Gzip_Decoder).Set_Quirk_Bytes (A_Key => 1, A_Value => V);
+         when Netpbm =>
+            return Decoder (IMS.Netpbm_Decoder).Set_Quirk_Bytes (A_Key => 1, A_Value => V);
+         when Bmp => return Decoder (IMS.Bmp_Decoder).Set_Quirk_Bytes (A_Key => 1, A_Value => V);
+         when Gif => return Decoder (IMS.Gif_Decoder).Set_Quirk_Bytes (A_Key => 1, A_Value => V);
+         when Png => return Decoder (IMS.Png_Decoder).Set_Quirk_Bytes (A_Key => 1, A_Value => V);
+         when Wbmp => return Decoder (IMS.Wbmp_Decoder).Set_Quirk_Bytes (A_Key => 1, A_Value => V);
+         when Nie => return Decoder (IMS.Nie_Decoder).Set_Quirk_Bytes (A_Key => 1, A_Value => V);
+         when Targa =>
+            return Decoder (IMS.Targa_Decoder).Set_Quirk_Bytes (A_Key => 1, A_Value => V);
+         when Jpeg => return Decoder (IMS.Jpeg_Decoder).Set_Quirk_Bytes (A_Key => 1, A_Value => V);
+         when Vp8 => return Decoder (IMS.Vp8_Decoder).Set_Quirk_Bytes (A_Key => 1, A_Value => V);
+         when Webp | Webp_L =>
+            return Decoder (IMS.Webp_Decoder).Set_Quirk_Bytes (A_Key => 1, A_Value => V);
+      end case;
+   end Quirk_Bytes;
+
+   procedure Check_Since_At_End is
+      Past   : constant Wuffs.Bytes (Wuffs.Index'Last + 1 .. Wuffs.Index'Last) := [others => 0];
+      Length : Wuffs.Index;
+      IC     : PF.Image_Config;
+      Opts   : Wuffs.Runtime.Decode_Frame_Options;
+      SM     : IO.Buffer_Meta;
+      St     : Wuffs.Status;
+   begin
+      --  An 18-byte header: uncompressed true colour, 2 x 2, 24 bits per
+      --  pixel, top-left origin.  The pixel data never arrives.
+      Arena := [others => Fill];
+      Arena (S .. S + 17) := [0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 2, 0, 24, 16#20#];
+      Length := 18;
+      Initialize (Targa);
+      SM := (Wi => Length, Ri => 0, Pos => 0, Closed => False);
+      St :=
+        IMS.Targa_Decoder.Decode_Image_Config
+          (A_Dst      => IC,
+           A_Dst_Null => False,
+           A_Src      => Arena (S .. S + Length - 1),
+           A_Src_Meta => SM);
+      Check (Wuffs.Is_Ok (St), "targa decode_image_config", Kind'Pos (Targa));
+      SM := (Wi => 0, Ri => 0, Pos => Wuffs.U64 (SM.Ri), Closed => False);
+      St :=
+        IMS.Targa_Decoder.Decode_Frame
+          (A_Dst         => PB_2x2,
+           A_Dst_Pixels  => Arena (P .. P + 15),
+           A_Dst_Palette => Arena (L .. L + 1023),
+           A_Src         => Past,
+           A_Src_Meta    => SM,
+           A_Blend       => PF.Blend_Src,
+           A_Workbuf     => Arena (W .. W + 1023),
+           A_Opts        => Opts,
+           A_Opts_Null   => True);
+      Check
+        (Wuffs.Is_Suspension (St), "targa decode_frame with an empty source past Index'Last",
+         Kind'Pos (Targa));
+   exception
+      when Constraint_Error =>
+         Check
+           (False, "targa decode_frame raised with a source past Index'Last", Kind'Pos (Targa));
+   end Check_Since_At_End;
+
+   procedure Check_Quirk_Bytes (K : Kind; Address : System.Address; Size : Long_Long_Integer) is
+      Object : Wuffs.Bytes (0 .. Wuffs.Index (Size / 8) - 1)
+      with Import, Address => Address;
+      Last : constant Wuffs.Index := Object'Last;
+      High : constant Wuffs.Bytes (Wuffs.Offset'Last .. 0) := [others => 0];
+      Low  : constant Wuffs.Bytes (Wuffs.Offset'First + 1 .. Wuffs.Offset'First) := [others => 0];
+      Past : constant Wuffs.Bytes (Wuffs.Index'Last + 1 .. Wuffs.Index'Last) := [others => 0];
+   begin
+      for Where in 1 .. 3 loop
+         declare
+            First : constant Wuffs.Index :=
+              (case Where is when 1 => Last - 3, when 2 => 12, when others => 0);
+            Stop  : constant Wuffs.Index :=
+              (case Where is when 1 => Last, when 2 => 13, when others => Last);
+         begin
+            Initialize (K);
+            Snapshot (Object);
+            Rejected
+              (K, Quirk_Bytes (K, Object (First .. Stop)), Object, "set_quirk_bytes in the object");
+            Check (Quirk_U64 (K) = Disabled, "set_quirk_bytes in the object: not disabled",
+              10 * Kind'Pos (K) + Where);
+         end;
+      end loop;
+      Initialize (K);
+      Arena := [others => Fill];
+      Check
+        (Quirk_Bytes (K, Arena (S .. S + 3)) = Wuffs.Base.Error_Unsupported_Option
+         and then Quirk_Bytes (K, Arena (S .. S - 1)) = Wuffs.Base.Error_Unsupported_Option
+         and then Quirk_Bytes (K, Past) = Wuffs.Base.Error_Unsupported_Option
+         and then Quirk_U64 (K) /= Disabled,
+         "set_quirk_bytes with an array of its own", Kind'Pos (K));
+      Initialize (K);
+      Check
+        (Quirk_Bytes (K, High) = Bad_Argument and then Quirk_U64 (K) = Disabled,
+         "set_quirk_bytes with an empty array at Offset'Last", Kind'Pos (K));
+      Initialize (K);
+      Check
+        (Quirk_Bytes (K, Low) = Bad_Argument and then Quirk_U64 (K) = Disabled,
+         "set_quirk_bytes with an empty array at Offset'First", Kind'Pos (K));
+      Initialize (K);
+   end Check_Quirk_Bytes;
 
 begin
    PF.Set (C => Cfg, Pixfmt_Repr => 16#8100_8888#, Pixsub_Repr => 0, Width => 4, Height => 4);
@@ -1211,7 +1371,7 @@ begin
       Wuffs.Std.Deflate.Add_History (DS.Deflate_Decoder, Flate (Flate'Last - 99 .. Flate'Last));
       Check (Unchanged (Flate), "add_history with a part of the decoder: changed");
       Check
-        (DS.Deflate_Decoder.Set_Quirk (A_Key => 1, A_Value => 1) = Disabled,
+        (DS.Deflate_Decoder.Set_Quirk_U64 (A_Key => 1, A_Value => 1) = Disabled,
          "add_history with a part of the decoder: not disabled");
       Initialize (Deflate);
       Initialize (Zlib);
@@ -1219,7 +1379,7 @@ begin
       Wuffs.Std.Zlib.Add_Dictionary (DS.Zlib_Decoder, Z (Z'Last - 99 .. Z'Last));
       Check (Unchanged (Z), "add_dictionary with a part of the decoder: changed");
       Check
-        (DS.Zlib_Decoder.Set_Quirk (A_Key => 1, A_Value => 1) = Disabled,
+        (DS.Zlib_Decoder.Set_Quirk_U64 (A_Key => 1, A_Value => 1) = Disabled,
          "add_dictionary with a part of the decoder: not disabled");
       Initialize (Zlib);
    end;
@@ -1250,10 +1410,28 @@ begin
    Check_Null_Pointers (IMS.Vp8_Decoder, Vp8);
    Check_Null_Pointers (IMS.Webp_Decoder, Webp);
    Check_Null_Pointers (IMS.Webp_Decoder, Webp_L);
+   Check_Since_At_End;
 
    Check_Webp_Sub_Decoder;
 
    Check_Tell_Me_More;
+
+   Check_Quirk_Bytes (Adler32, Adler32_Hasher'Address, Adler32_Hasher'Size);
+   Check_Quirk_Bytes (Crc32, Crc32_Hasher'Address, Crc32_Hasher'Size);
+   Check_Quirk_Bytes (Lzw, DS.Lzw_Decoder'Address, DS.Lzw_Decoder'Size);
+   Check_Quirk_Bytes (Deflate, DS.Deflate_Decoder'Address, DS.Deflate_Decoder'Size);
+   Check_Quirk_Bytes (Zlib, DS.Zlib_Decoder'Address, DS.Zlib_Decoder'Size);
+   Check_Quirk_Bytes (Gzip, DS.Gzip_Decoder'Address, DS.Gzip_Decoder'Size);
+   Check_Quirk_Bytes (Netpbm, IMS.Netpbm_Decoder'Address, IMS.Netpbm_Decoder'Size);
+   Check_Quirk_Bytes (Bmp, IMS.Bmp_Decoder'Address, IMS.Bmp_Decoder'Size);
+   Check_Quirk_Bytes (Gif, IMS.Gif_Decoder'Address, IMS.Gif_Decoder'Size);
+   Check_Quirk_Bytes (Png, IMS.Png_Decoder'Address, IMS.Png_Decoder'Size);
+   Check_Quirk_Bytes (Wbmp, IMS.Wbmp_Decoder'Address, IMS.Wbmp_Decoder'Size);
+   Check_Quirk_Bytes (Nie, IMS.Nie_Decoder'Address, IMS.Nie_Decoder'Size);
+   Check_Quirk_Bytes (Targa, IMS.Targa_Decoder'Address, IMS.Targa_Decoder'Size);
+   Check_Quirk_Bytes (Jpeg, IMS.Jpeg_Decoder'Address, IMS.Jpeg_Decoder'Size);
+   Check_Quirk_Bytes (Vp8, IMS.Vp8_Decoder'Address, IMS.Vp8_Decoder'Size);
+   Check_Quirk_Bytes (Webp, IMS.Webp_Decoder'Address, IMS.Webp_Decoder'Size);
 
    --  The token decoders (json, cbor): see token_entry.adb.
    Token_Entry;

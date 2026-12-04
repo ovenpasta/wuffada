@@ -24,8 +24,10 @@
 //    suspension in the innermost.
 //
 // The struct implements base.token_decoder: its decode_tokens runs the
-// function that set_quirk (key 1) selects, so that the interface path is
-// generated and run too.
+// function that set_quirk_u64 or set_quirk_bytes (key 1) selects, so that
+// the interface path is generated and run too. set_quirk_bytes reads its
+// argument (a caller-supplied slice), which the std packages' versions of
+// it do not.
 
 pub status "#bad thing"
 
@@ -35,19 +37,61 @@ pub struct thing? implements base.token_decoder(
         util : base.utility,
 )
 
+// Deprecated. Use get_quirk_u64 instead.
 pub func thing.get_quirk(key: base.u32) base.u64 {
+    return this.get_quirk_u64(key: args.key)
+}
+
+// Deprecated. Use set_quirk_u64 instead.
+pub func thing.set_quirk!(key: base.u32, value: base.u64) base.status {
+    var status : base.status
+    status = this.set_quirk_u64!(key: args.key, value: args.value)
+    return status
+}
+
+pub func thing.get_quirk_u64(key: base.u32) base.u64 {
     if args.key == 1 {
         return this.sel as base.u64
     }
     return 0
 }
 
-pub func thing.set_quirk!(key: base.u32, value: base.u64) base.status {
+pub func thing.set_quirk_u64!(key: base.u32, value: base.u64) base.status {
     if (args.key == 1) and (args.value <= 5) {
         this.sel = args.value as base.u32
         return ok
     }
     return base."#unsupported option"
+}
+
+// The value is read: for key 1, it must be one digit '0' ..= '5', the
+// selection, so that "3" selects k3 as set_quirk_u64(key: 1, value: 3)
+// does. Every byte of it (also of a value that is then rejected) goes into
+// sum, so that the drivers see what was read.
+pub func thing.set_quirk_bytes!(key: base.u32, value: roslice base.u8) base.status {
+    var p   : roslice base.u8
+    var c   : base.u8
+    var sel : base.u32[..= 5]
+    var n   : base.u32
+
+    if args.key <> 1 {
+        return base."#unsupported option"
+    }
+    p = args.value
+    while p.length() > 0 {
+        c = p[0]
+        this.sum = (this.sum ^ (c as base.u32)) ~mod* 0x0100_0193
+        n ~mod+= 1
+        if (c >= '0') and (c <= '5') {
+            sel = (c - '0') as base.u32
+        }
+        p = p[1 ..]
+    }
+    if (n <> 1) or (c < '0') or (c > '5') {
+        return base."#bad argument"
+    }
+    this.sel = sel
+    return ok
 }
 
 pub func thing.workbuf_len() base.range_ii_u64 {

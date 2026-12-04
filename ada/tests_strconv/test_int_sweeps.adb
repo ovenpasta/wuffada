@@ -233,9 +233,15 @@ procedure Test_Int_Sweeps is
    -- Parse_Int --
    ---------------
 
-   Parse_Opts : constant array (0 .. 5) of U32 :=
-     [16#0000_0000#, 16#0000_0001#, 16#0000_0002#, 16#0000_0003#,
-      16#FFFF_FFFC#, 16#FFFF_FFFF#];
+   --  C: g_parse_opts.  Every combination of ALLOW_MULTIPLE_LEADING_ZEROES,
+   --  ALLOW_UNDERSCORES, ALLOW_0D_PREFIX and ALLOW_0X_PREFIX; then the
+   --  reserved 0b and 0o bits alone, every bit but the two prefix bits,
+   --  every bit but those of the first two options, and every bit.
+   Parse_Opts : constant array (0 .. 19) of U32 :=
+     [16#0000_0000#, 16#0000_0001#, 16#0000_0002#, 16#0000_0003#, 16#0000_0200#,
+      16#0000_0201#, 16#0000_0202#, 16#0000_0203#, 16#0000_0800#, 16#0000_0801#,
+      16#0000_0802#, 16#0000_0803#, 16#0000_0A00#, 16#0000_0A01#, 16#0000_0A02#,
+      16#0000_0A03#, 16#0000_0500#, 16#FFFF_F5FF#, 16#FFFF_FFFC#, 16#FFFF_FFFF#];
 
    --  C's (uint64_t) of an int64_t.
    function From_I64 (V : Interfaces.Integer_64) return U64 is

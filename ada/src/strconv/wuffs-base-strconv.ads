@@ -62,12 +62,22 @@ package Wuffs.Base.Strconv with Pure, SPARK_Mode is
    --  Options are C's uint32_t bit sets, or'ed together.  Bits that no
    --  constant below names are ignored, as in C.
 
-   --  C: WUFFS_BASE__PARSE_NUMBER_XXX__* and __FXX__*.
+   --  C: WUFFS_BASE__PARSE_NUMBER_XXX__*, __FXX__* and __IXX__*.  The XXX
+   --  options apply to both integers and floating point, the FXX options
+   --  only to floating point, the IXX options only to integers.
    Parse_Number_XXX_Default_Options             : constant U32 := 16#0000_0000#;
    Parse_Number_XXX_Allow_Multiple_Leading_Zeroes : constant U32 := 16#0000_0001#;
    Parse_Number_XXX_Allow_Underscores           : constant U32 := 16#0000_0002#;
    Parse_Number_FXX_Decimal_Separator_Is_A_Comma : constant U32 := 16#0000_0010#;
    Parse_Number_FXX_Reject_Inf_And_Nan          : constant U32 := 16#0000_0020#;
+   --  (16#0000_0100#, C's WUFFS_BASE__PARSE_NUMBER_IXX__ALLOW_0B_PREFIX, is
+   --  reserved but not implemented.)
+   --  Accept inputs like "0d01" and "0D234".  By default, they are rejected.
+   Parse_Number_IXX_Allow_0D_Prefix             : constant U32 := 16#0000_0200#;
+   --  (16#0000_0400#, C's WUFFS_BASE__PARSE_NUMBER_IXX__ALLOW_0O_PREFIX, is
+   --  reserved but not implemented.)
+   --  Accept inputs like "0x01" and "0X89A".  By default, they are rejected.
+   Parse_Number_IXX_Allow_0X_Prefix             : constant U32 := 16#0000_0800#;
 
    --  C: WUFFS_BASE__RENDER_NUMBER_XXX__* and __FXX__*.
    Render_Number_XXX_Default_Options             : constant U32 := 16#0000_0000#;

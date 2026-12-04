@@ -72,8 +72,8 @@ package body Wuffs.Std.Lzw is
       for G_I0 in Self.F_Output'Range loop
          Self.F_Output (G_I0) := 0;
       end loop;
-      Self.G_P_5_Transform_Io := 0;
-      Self.G_P_7_Write_To := 0;
+      Self.G_P_8_Transform_Io := 0;
+      Self.G_P_10_Write_To := 0;
       Self.Magic := Wuffs.Runtime.Magic_Initialized;
    end Initialize;
 
@@ -95,13 +95,38 @@ package body Wuffs.Std.Lzw is
       then
          return 0;
       end if;
+      return Get_Quirk_U64 (Self, A_Key);
+   end Get_Quirk;
+
+   overriding function Set_Quirk
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
+   is
+      V_Status : Wuffs.Status := Wuffs.Ok_Status;
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
+         return
+           (if Self.Magic = Wuffs.Runtime.Magic_Disabled
+            then Wuffs.Base.Error_Disabled_By_Previous_Error
+            else Wuffs.Base.Error_Initialize_Not_Called);
+      end if;
+      V_Status := Set_Quirk_U64 (Self, A_Key => A_Key, A_Value => A_Value);
+      return Wuffs.Base.Ensure_Not_A_Suspension (V_Status);
+   end Set_Quirk;
+
+   overriding function Get_Quirk_U64 (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64 is
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized
+           and then Self.Magic /= Wuffs.Runtime.Magic_Disabled
+      then
+         return 0;
+      end if;
       if A_Key = QUIRK_LITERAL_WIDTH_PLUS_ONE then
          return Wuffs.U64 (Self.F_Pending_Literal_Width_Plus_One);
       end if;
       return 0;
-   end Get_Quirk;
+   end Get_Quirk_U64;
 
-   overriding function Set_Quirk
+   overriding function Set_Quirk_U64
      (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
    is
    begin
@@ -119,7 +144,30 @@ package body Wuffs.Std.Lzw is
          return Wuffs.Ok_Status;
       end if;
       return Wuffs.Base.Error_Unsupported_Option;
-   end Set_Quirk;
+   end Set_Quirk_U64;
+
+   overriding function Set_Quirk_Bytes
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status
+   is
+      pragma Unreferenced (A_Key);
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
+         return
+           (if Self.Magic = Wuffs.Runtime.Magic_Disabled
+            then Wuffs.Base.Error_Disabled_By_Previous_Error
+            else Wuffs.Base.Error_Initialize_Not_Called);
+      end if;
+      if not Wuffs.Runtime.Valid_Bounds (A_Value)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Value,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
+      then
+         Self.Magic := Wuffs.Runtime.Magic_Disabled;
+         return Wuffs.Base.Error_Bad_Argument;
+      end if;
+      return Wuffs.Base.Error_Unsupported_Option;
+   end Set_Quirk_Bytes;
 
    overriding function Dst_History_Retain_Length
      (Self : Decoder) return Wuffs.Base.Ints.Optional_U63
@@ -163,13 +211,17 @@ package body Wuffs.Std.Lzw is
             then Wuffs.Base.Error_Disabled_By_Previous_Error
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
-      if Wuffs.Runtime.Shares_Storage (A => A_Dst,
-                                       Address => Self'Address,
-                                       Size_In_Bits => Self'Size)
+      if not Wuffs.Runtime.Valid_Bounds (A_Dst)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Dst,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Src)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Src,
                       Address => Self'Address,
                       Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Workbuf)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Workbuf,
                       Address => Self'Address,
@@ -185,7 +237,7 @@ package body Wuffs.Std.Lzw is
          return Wuffs.Base.Error_Interleaved_Coroutine_Calls;
       end if;
       Self.G_Active_Coroutine := 0;
-      G_Susp := Self.G_P_5_Transform_Io;
+      G_Susp := Self.G_P_8_Transform_Io;
       case G_Susp is
          when 0 =>
             null;
@@ -271,10 +323,10 @@ package body Wuffs.Std.Lzw is
       <<G_Continue_2>>
       goto G_Head_1;
       <<G_Done_2>>
-      Self.G_P_5_Transform_Io := 0;
+      Self.G_P_8_Transform_Io := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_5_Transform_Io := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_8_Transform_Io := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       Self.G_Active_Coroutine := (if Wuffs.Is_Suspension (G_Status) then 1 else 0);
       <<G_Exit>>
       if Wuffs.Is_Error (G_Status) then
@@ -508,7 +560,7 @@ package body Wuffs.Std.Lzw is
       G_T2 : Wuffs.Base.IO.Writer;
    begin
       G_W_Dst := Wuffs.Base.IO.To_Writer (M => A_Dst_Meta, Data_Length => A_Dst'Length);
-      G_Susp := Self.G_P_7_Write_To;
+      G_Susp := Self.G_P_10_Write_To;
       case G_Susp is
          when 0 =>
             null;
@@ -553,10 +605,10 @@ package body Wuffs.Std.Lzw is
       <<G_Done_2>>
       null;
       <<G_Ok>>
-      Self.G_P_7_Write_To := 0;
+      Self.G_P_10_Write_To := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_7_Write_To := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_10_Write_To := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Dst_Meta, G_W_Dst);
       return G_Status;

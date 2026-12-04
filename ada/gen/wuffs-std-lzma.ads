@@ -77,6 +77,17 @@ package Wuffs.Std.Lzma with Preelaborate is
    overriding function Set_Quirk
      (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
 
+   --  Wuffs: func decoder.get_quirk_u64
+   overriding function Get_Quirk_U64 (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64;
+
+   --  Wuffs: func decoder.set_quirk_u64
+   overriding function Set_Quirk_U64
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
+
+   --  Wuffs: func decoder.set_quirk_bytes
+   overriding function Set_Quirk_Bytes
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status;
+
    --  Wuffs: func decoder.dst_history_retain_length
    overriding function Dst_History_Retain_Length
      (Self : Decoder) return Wuffs.Base.Ints.Optional_U63;
@@ -229,14 +240,14 @@ private
       G_S_2_Decode_Bitstream_Slow_Index_Small_Dist_Extra : Wuffs.U32 := 0;
       G_S_2_Decode_Bitstream_Slow_Index_Large_Dist : G_U32_Range_0_15 := 0;
       G_S_2_Decode_Bitstream_Slow_Dist : Wuffs.U32 := 0;
-      G_P_8_Transform_Io : Wuffs.U32 := 0;
-      G_Scratch_9_Do_Transform_Io : Wuffs.U64 := 0;
-      G_P_9_Do_Transform_Io : Wuffs.U32 := 0;
-      G_S_9_Do_Transform_Io_Header_Byte : Wuffs.U8 := 0;
-      G_S_9_Do_Transform_Io_Length : Wuffs.U32 := 0;
-      G_P_10_Decode_Bitstream : Wuffs.U32 := 0;
-      G_P_11_Update_Stashed_Bytes : Wuffs.U32 := 0;
-      G_P_12_Decode_Optional_End_Of_Stream : Wuffs.U32 := 0;
+      G_P_11_Transform_Io : Wuffs.U32 := 0;
+      G_Scratch_12_Do_Transform_Io : Wuffs.U64 := 0;
+      G_P_12_Do_Transform_Io : Wuffs.U32 := 0;
+      G_S_12_Do_Transform_Io_Header_Byte : Wuffs.U8 := 0;
+      G_S_12_Do_Transform_Io_Length : Wuffs.U32 := 0;
+      G_P_13_Decode_Bitstream : Wuffs.U32 := 0;
+      G_P_14_Update_Stashed_Bytes : Wuffs.U32 := 0;
+      G_P_15_Decode_Optional_End_Of_Stream : Wuffs.U32 := 0;
    end record
    with Put_Image => G_Put_Image;
 

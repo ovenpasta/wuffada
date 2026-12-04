@@ -126,7 +126,12 @@ func TestNullablePixelBufferEntry(tt *testing.T) {
 	wantContains(tt, got,
 		"if not A_B_Null'Valid\n",
 		"or else (not A_B_Null\n",
-		"and then (not Wuffs.Runtime.Valid_Pixel_Buffer\n",
+		// Rule g (usable bounds) for B's arrays, also under the null check.
+		"and then (not Wuffs.Runtime.Valid_Bounds (A_B_Pixels)\n",
+		"or else not Wuffs.Runtime.Valid_Bounds (A_B_Palette)\n",
+		"or else not Wuffs.Runtime.Valid_Pixel_Buffer\n",
+		"not Wuffs.Runtime.Valid_Bounds (A_A_Pixels)\n",
+		"not Wuffs.Runtime.Valid_Bounds (A_W)\n",
 		"(PB => A_B,\n",
 		"(A => A_B_Pixels,\n",
 		"(A => A_B_Palette,\n",

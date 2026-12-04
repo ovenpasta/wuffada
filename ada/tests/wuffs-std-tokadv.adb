@@ -37,35 +37,35 @@ package body Wuffs.Std.Tokadv is
       Self.G_Active_Coroutine := 0;
       Self.F_Sel := 0;
       Self.F_Sum := 0;
-      Self.G_P_5_Decode_Tokens := 0;
-      Self.G_P_6_K1 := 0;
-      Self.G_S_6_K1_C := 0;
-      Self.G_S_6_K1_N := 0;
-      Self.G_S_6_K1_I := 0;
-      Self.G_S_6_K1_Acc := 0;
-      Self.G_P_7_Emit := 0;
-      Self.G_S_7_Emit_I := 0;
-      Self.G_S_7_Emit_C := 0;
-      Self.G_P_8_K2 := 0;
-      Self.G_S_8_K2_C := 0;
-      Self.G_S_8_K2_K := 0;
-      Self.G_S_8_K2_Acc := 0;
-      Self.G_P_10_K3 := 0;
-      Self.G_S_10_K3_I := 0;
-      Self.G_S_10_K3_N := 0;
-      Self.G_S_10_K3_M := 0;
-      Self.G_S_10_K3_Wrote := 0;
-      Self.G_Scratch_11_K4 := 0;
-      Self.G_P_11_K4 := 0;
-      Self.G_S_11_K4_C := 0;
-      Self.G_S_11_K4_X := 0;
-      Self.G_S_11_K4_I := 0;
-      Self.G_P_12_Inner2 := 0;
-      Self.G_S_12_Inner2_C := 0;
-      Self.G_P_13_Outer2 := 0;
-      Self.G_S_13_Outer2_J := 0;
-      Self.G_P_14_K5 := 0;
-      Self.G_S_14_K5_K := 0;
+      Self.G_P_8_Decode_Tokens := 0;
+      Self.G_P_9_K1 := 0;
+      Self.G_S_9_K1_C := 0;
+      Self.G_S_9_K1_N := 0;
+      Self.G_S_9_K1_I := 0;
+      Self.G_S_9_K1_Acc := 0;
+      Self.G_P_10_Emit := 0;
+      Self.G_S_10_Emit_I := 0;
+      Self.G_S_10_Emit_C := 0;
+      Self.G_P_11_K2 := 0;
+      Self.G_S_11_K2_C := 0;
+      Self.G_S_11_K2_K := 0;
+      Self.G_S_11_K2_Acc := 0;
+      Self.G_P_13_K3 := 0;
+      Self.G_S_13_K3_I := 0;
+      Self.G_S_13_K3_N := 0;
+      Self.G_S_13_K3_M := 0;
+      Self.G_S_13_K3_Wrote := 0;
+      Self.G_Scratch_14_K4 := 0;
+      Self.G_P_14_K4 := 0;
+      Self.G_S_14_K4_C := 0;
+      Self.G_S_14_K4_X := 0;
+      Self.G_S_14_K4_I := 0;
+      Self.G_P_15_Inner2 := 0;
+      Self.G_S_15_Inner2_C := 0;
+      Self.G_P_16_Outer2 := 0;
+      Self.G_S_16_Outer2_J := 0;
+      Self.G_P_17_K5 := 0;
+      Self.G_S_17_K5_K := 0;
       Self.Magic := Wuffs.Runtime.Magic_Initialized;
    end Initialize;
 
@@ -112,13 +112,38 @@ package body Wuffs.Std.Tokadv is
       then
          return 0;
       end if;
+      return Get_Quirk_U64 (Self, A_Key);
+   end Get_Quirk;
+
+   overriding function Set_Quirk
+     (Self : in out Thing; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
+   is
+      V_Status : Wuffs.Status := Wuffs.Ok_Status;
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
+         return
+           (if Self.Magic = Wuffs.Runtime.Magic_Disabled
+            then Wuffs.Base.Error_Disabled_By_Previous_Error
+            else Wuffs.Base.Error_Initialize_Not_Called);
+      end if;
+      V_Status := Set_Quirk_U64 (Self, A_Key => A_Key, A_Value => A_Value);
+      return Wuffs.Base.Ensure_Not_A_Suspension (V_Status);
+   end Set_Quirk;
+
+   overriding function Get_Quirk_U64 (Self : Thing; A_Key : Wuffs.U32) return Wuffs.U64 is
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized
+           and then Self.Magic /= Wuffs.Runtime.Magic_Disabled
+      then
+         return 0;
+      end if;
       if A_Key = 1 then
          return Wuffs.U64 (Self.F_Sel);
       end if;
       return 0;
-   end Get_Quirk;
+   end Get_Quirk_U64;
 
-   overriding function Set_Quirk
+   overriding function Set_Quirk_U64
      (Self : in out Thing; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
    is
    begin
@@ -133,7 +158,51 @@ package body Wuffs.Std.Tokadv is
          return Wuffs.Ok_Status;
       end if;
       return Wuffs.Base.Error_Unsupported_Option;
-   end Set_Quirk;
+   end Set_Quirk_U64;
+
+   overriding function Set_Quirk_Bytes
+     (Self : in out Thing; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status
+   is
+      V_P : Wuffs.Runtime.RO_Slice_U8;
+      V_C : Wuffs.U8 := 0;
+      V_Sel : G_U32_Range_0_5 := 0;
+      V_N : Wuffs.U32 := 0;
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
+         return
+           (if Self.Magic = Wuffs.Runtime.Magic_Disabled
+            then Wuffs.Base.Error_Disabled_By_Previous_Error
+            else Wuffs.Base.Error_Initialize_Not_Called);
+      end if;
+      if not Wuffs.Runtime.Valid_Bounds (A_Value)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Value,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
+      then
+         Self.Magic := Wuffs.Runtime.Magic_Disabled;
+         return Wuffs.Base.Error_Bad_Argument;
+      end if;
+      if A_Key /= 1 then
+         return Wuffs.Base.Error_Unsupported_Option;
+      end if;
+      V_P :=
+        (Base => A_Value'Unrestricted_Access, First => A_Value'First, Length => A_Value'Length);
+      while Wuffs.U64 (V_P.Length) > 0 loop
+         V_C := Wuffs.Runtime.Get (V_P, 0);
+         Self.F_Sum := (Self.F_Sum xor Wuffs.U32 (V_C)) * 16#0100_0193#;
+         V_N := V_N + 1;
+         if V_C >= 48 and then V_C <= 53 then
+            V_Sel := Wuffs.U32 (V_C - 48);
+         end if;
+         V_P := Wuffs.Runtime.Subslice_I (V_P, 1);
+      end loop;
+      if V_N /= 1 or else V_C < 48 or else V_C > 53 then
+         return Wuffs.Base.Error_Bad_Argument;
+      end if;
+      Self.F_Sel := V_Sel;
+      return Wuffs.Ok_Status;
+   end Set_Quirk_Bytes;
 
    overriding function Workbuf_Len (Self : Thing) return Wuffs.Base.Ranges.Range_II_U64 is
    begin
@@ -173,13 +242,17 @@ package body Wuffs.Std.Tokadv is
             then Wuffs.Base.Error_Disabled_By_Previous_Error
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
-      if Wuffs.Runtime.Shares_Storage (A => A_Dst,
-                                       Address => Self'Address,
-                                       Size_In_Bits => Self'Size)
+      if not Wuffs.Runtime.Valid_Bounds (A_Dst)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Dst,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Src)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Src,
                       Address => Self'Address,
                       Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Workbuf)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Workbuf,
                       Address => Self'Address,
@@ -197,7 +270,7 @@ package body Wuffs.Std.Tokadv is
          return Wuffs.Base.Error_Interleaved_Coroutine_Calls;
       end if;
       Self.G_Active_Coroutine := 0;
-      G_Susp := Self.G_P_5_Decode_Tokens;
+      G_Susp := Self.G_P_8_Decode_Tokens;
       case G_Susp is
          when 0 =>
             null;
@@ -296,10 +369,10 @@ package body Wuffs.Std.Tokadv is
          goto G_Suspend;
       end if;
       <<G_Fi_1>>
-      Self.G_P_5_Decode_Tokens := 0;
+      Self.G_P_8_Decode_Tokens := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_5_Decode_Tokens := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_8_Decode_Tokens := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       Self.G_Active_Coroutine := (if Wuffs.Is_Suspension (G_Status) then 1 else 0);
       <<G_Exit>>
       if Wuffs.Is_Error (G_Status) then
@@ -335,13 +408,17 @@ package body Wuffs.Std.Tokadv is
             then Wuffs.Base.Error_Disabled_By_Previous_Error
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
-      if Wuffs.Runtime.Shares_Storage (A => A_Dst,
-                                       Address => Self'Address,
-                                       Size_In_Bits => Self'Size)
+      if not Wuffs.Runtime.Valid_Bounds (A_Dst)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Dst,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Src)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Src,
                       Address => Self'Address,
                       Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Workbuf)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Workbuf,
                       Address => Self'Address,
@@ -361,12 +438,12 @@ package body Wuffs.Std.Tokadv is
       Self.G_Active_Coroutine := 0;
       G_TW_Dst := Wuffs.Base.Tokens.To_Writer (M => A_Dst_Meta, Data_Length => A_Dst'Length);
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_6_K1;
+      G_Susp := Self.G_P_9_K1;
       if G_Susp /= 0 then
-         V_C := Self.G_S_6_K1_C;
-         V_N := Self.G_S_6_K1_N;
-         V_I := Self.G_S_6_K1_I;
-         V_Acc := Self.G_S_6_K1_Acc;
+         V_C := Self.G_S_9_K1_C;
+         V_N := Self.G_S_9_K1_N;
+         V_I := Self.G_S_9_K1_I;
+         V_Acc := Self.G_S_9_K1_Acc;
       end if;
       case G_Susp is
          when 0 =>
@@ -457,15 +534,15 @@ package body Wuffs.Std.Tokadv is
       goto G_Head_1;
       <<G_Done_2>>
       Self.F_Sum := V_Acc;
-      Self.G_P_6_K1 := 0;
+      Self.G_P_9_K1 := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_6_K1 := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_9_K1 := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       Self.G_Active_Coroutine := (if Wuffs.Is_Suspension (G_Status) then 2 else 0);
-      Self.G_S_6_K1_C := V_C;
-      Self.G_S_6_K1_N := V_N;
-      Self.G_S_6_K1_I := V_I;
-      Self.G_S_6_K1_Acc := V_Acc;
+      Self.G_S_9_K1_C := V_C;
+      Self.G_S_9_K1_N := V_N;
+      Self.G_S_9_K1_I := V_I;
+      Self.G_S_9_K1_Acc := V_Acc;
       <<G_Exit>>
       Wuffs.Base.Tokens.Save (A_Dst_Meta, G_TW_Dst);
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
@@ -494,10 +571,10 @@ package body Wuffs.Std.Tokadv is
    begin
       G_TW_Dst := Wuffs.Base.Tokens.To_Writer (M => A_Dst_Meta, Data_Length => A_Dst'Length);
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_7_Emit;
+      G_Susp := Self.G_P_10_Emit;
       if G_Susp /= 0 then
-         V_I := Self.G_S_7_Emit_I;
-         V_C := Self.G_S_7_Emit_C;
+         V_I := Self.G_S_10_Emit_I;
+         V_C := Self.G_S_10_Emit_C;
       end if;
       case G_Susp is
          when 0 =>
@@ -545,12 +622,12 @@ package body Wuffs.Std.Tokadv is
       V_I := V_I + 1;
       goto G_Head_1;
       <<G_Done_2>>
-      Self.G_P_7_Emit := 0;
+      Self.G_P_10_Emit := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_7_Emit := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
-      Self.G_S_7_Emit_I := V_I;
-      Self.G_S_7_Emit_C := V_C;
+      Self.G_P_10_Emit := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_S_10_Emit_I := V_I;
+      Self.G_S_10_Emit_C := V_C;
       <<G_Exit>>
       Wuffs.Base.Tokens.Save (A_Dst_Meta, G_TW_Dst);
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
@@ -582,13 +659,17 @@ package body Wuffs.Std.Tokadv is
             then Wuffs.Base.Error_Disabled_By_Previous_Error
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
-      if Wuffs.Runtime.Shares_Storage (A => A_Dst,
-                                       Address => Self'Address,
-                                       Size_In_Bits => Self'Size)
+      if not Wuffs.Runtime.Valid_Bounds (A_Dst)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Dst,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Src)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Src,
                       Address => Self'Address,
                       Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Workbuf)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Workbuf,
                       Address => Self'Address,
@@ -608,11 +689,11 @@ package body Wuffs.Std.Tokadv is
       Self.G_Active_Coroutine := 0;
       G_TW_Dst := Wuffs.Base.Tokens.To_Writer (M => A_Dst_Meta, Data_Length => A_Dst'Length);
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_8_K2;
+      G_Susp := Self.G_P_11_K2;
       if G_Susp /= 0 then
-         V_C := Self.G_S_8_K2_C;
-         V_K := Self.G_S_8_K2_K;
-         V_Acc := Self.G_S_8_K2_Acc;
+         V_C := Self.G_S_11_K2_C;
+         V_K := Self.G_S_11_K2_K;
+         V_Acc := Self.G_S_11_K2_Acc;
       end if;
       case G_Susp is
          when 0 =>
@@ -703,14 +784,14 @@ package body Wuffs.Std.Tokadv is
       goto G_Head_1;
       <<G_Done_2>>
       Self.F_Sum := V_Acc;
-      Self.G_P_8_K2 := 0;
+      Self.G_P_11_K2 := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_8_K2 := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_11_K2 := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       Self.G_Active_Coroutine := (if Wuffs.Is_Suspension (G_Status) then 3 else 0);
-      Self.G_S_8_K2_C := V_C;
-      Self.G_S_8_K2_K := V_K;
-      Self.G_S_8_K2_Acc := V_Acc;
+      Self.G_S_11_K2_C := V_C;
+      Self.G_S_11_K2_K := V_K;
+      Self.G_S_11_K2_Acc := V_Acc;
       <<G_Exit>>
       Wuffs.Base.Tokens.Save (A_Dst_Meta, G_TW_Dst);
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
@@ -773,13 +854,17 @@ package body Wuffs.Std.Tokadv is
             then Wuffs.Base.Error_Disabled_By_Previous_Error
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
-      if Wuffs.Runtime.Shares_Storage (A => A_Dst,
-                                       Address => Self'Address,
-                                       Size_In_Bits => Self'Size)
+      if not Wuffs.Runtime.Valid_Bounds (A_Dst)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Dst,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Src)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Src,
                       Address => Self'Address,
                       Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Workbuf)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Workbuf,
                       Address => Self'Address,
@@ -799,12 +884,12 @@ package body Wuffs.Std.Tokadv is
       Self.G_Active_Coroutine := 0;
       G_TW_Dst := Wuffs.Base.Tokens.To_Writer (M => A_Dst_Meta, Data_Length => A_Dst'Length);
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_10_K3;
+      G_Susp := Self.G_P_13_K3;
       if G_Susp /= 0 then
-         V_I := Self.G_S_10_K3_I;
-         V_N := Self.G_S_10_K3_N;
-         V_M := Self.G_S_10_K3_M;
-         V_Wrote := Self.G_S_10_K3_Wrote;
+         V_I := Self.G_S_13_K3_I;
+         V_N := Self.G_S_13_K3_N;
+         V_M := Self.G_S_13_K3_M;
+         V_Wrote := Self.G_S_13_K3_Wrote;
       end if;
       case G_Susp is
          when 0 =>
@@ -873,15 +958,15 @@ package body Wuffs.Std.Tokadv is
       goto G_Head_1;
       <<G_Done_2>>
       Self.F_Sum := V_Wrote;
-      Self.G_P_10_K3 := 0;
+      Self.G_P_13_K3 := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_10_K3 := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_13_K3 := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       Self.G_Active_Coroutine := (if Wuffs.Is_Suspension (G_Status) then 4 else 0);
-      Self.G_S_10_K3_I := V_I;
-      Self.G_S_10_K3_N := V_N;
-      Self.G_S_10_K3_M := V_M;
-      Self.G_S_10_K3_Wrote := V_Wrote;
+      Self.G_S_13_K3_I := V_I;
+      Self.G_S_13_K3_N := V_N;
+      Self.G_S_13_K3_M := V_M;
+      Self.G_S_13_K3_Wrote := V_Wrote;
       <<G_Exit>>
       Wuffs.Base.Tokens.Save (A_Dst_Meta, G_TW_Dst);
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
@@ -920,13 +1005,17 @@ package body Wuffs.Std.Tokadv is
             then Wuffs.Base.Error_Disabled_By_Previous_Error
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
-      if Wuffs.Runtime.Shares_Storage (A => A_Dst,
-                                       Address => Self'Address,
-                                       Size_In_Bits => Self'Size)
+      if not Wuffs.Runtime.Valid_Bounds (A_Dst)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Dst,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Src)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Src,
                       Address => Self'Address,
                       Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Workbuf)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Workbuf,
                       Address => Self'Address,
@@ -946,11 +1035,11 @@ package body Wuffs.Std.Tokadv is
       Self.G_Active_Coroutine := 0;
       G_TW_Dst := Wuffs.Base.Tokens.To_Writer (M => A_Dst_Meta, Data_Length => A_Dst'Length);
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_11_K4;
+      G_Susp := Self.G_P_14_K4;
       if G_Susp /= 0 then
-         V_C := Self.G_S_11_K4_C;
-         V_X := Self.G_S_11_K4_X;
-         V_I := Self.G_S_11_K4_I;
+         V_C := Self.G_S_14_K4_C;
+         V_X := Self.G_S_14_K4_X;
+         V_I := Self.G_S_14_K4_I;
       end if;
       case G_Susp is
          when 0 =>
@@ -977,7 +1066,7 @@ package body Wuffs.Std.Tokadv is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 8);
       goto G_Fi_3;
       <<G_Else_4>>
-      Self.G_Scratch_11_K4 := 0;
+      Self.G_Scratch_14_K4 := 0;
       G_Susp := 1;
       <<G_Resume_1>>
       loop
@@ -988,7 +1077,7 @@ package body Wuffs.Std.Tokadv is
          G_T5 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T5,
-                                     Scratch => Self.G_Scratch_11_K4,
+                                     Scratch => Self.G_Scratch_14_K4,
                                      Last_Shift => 56,
                                      Done => G_T2,
                                      Value => G_T3);
@@ -1073,14 +1162,14 @@ package body Wuffs.Std.Tokadv is
       V_I := V_I + 1;
       goto G_Head_1;
       <<G_Done_2>>
-      Self.G_P_11_K4 := 0;
+      Self.G_P_14_K4 := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_11_K4 := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_14_K4 := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       Self.G_Active_Coroutine := (if Wuffs.Is_Suspension (G_Status) then 5 else 0);
-      Self.G_S_11_K4_C := V_C;
-      Self.G_S_11_K4_X := V_X;
-      Self.G_S_11_K4_I := V_I;
+      Self.G_S_14_K4_C := V_C;
+      Self.G_S_14_K4_X := V_X;
+      Self.G_S_14_K4_I := V_I;
       <<G_Exit>>
       Wuffs.Base.Tokens.Save (A_Dst_Meta, G_TW_Dst);
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
@@ -1107,9 +1196,9 @@ package body Wuffs.Std.Tokadv is
    begin
       G_TW_Dst := Wuffs.Base.Tokens.To_Writer (M => A_Dst_Meta, Data_Length => A_Dst'Length);
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_12_Inner2;
+      G_Susp := Self.G_P_15_Inner2;
       if G_Susp /= 0 then
-         V_C := Self.G_S_12_Inner2_C;
+         V_C := Self.G_S_15_Inner2_C;
       end if;
       case G_Susp is
          when 0 =>
@@ -1154,11 +1243,11 @@ package body Wuffs.Std.Tokadv is
          G_Status := Error_Bad_Thing;
          goto G_Exit;
       end if;
-      Self.G_P_12_Inner2 := 0;
+      Self.G_P_15_Inner2 := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_12_Inner2 := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
-      Self.G_S_12_Inner2_C := V_C;
+      Self.G_P_15_Inner2 := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_S_15_Inner2_C := V_C;
       <<G_Exit>>
       Wuffs.Base.Tokens.Save (A_Dst_Meta, G_TW_Dst);
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
@@ -1177,9 +1266,9 @@ package body Wuffs.Std.Tokadv is
       V_J : Wuffs.U32 := 0;
       G_Susp : Wuffs.U32;
    begin
-      G_Susp := Self.G_P_13_Outer2;
+      G_Susp := Self.G_P_16_Outer2;
       if G_Susp /= 0 then
-         V_J := Self.G_S_13_Outer2_J;
+         V_J := Self.G_S_16_Outer2_J;
       end if;
       case G_Susp is
          when 0 =>
@@ -1207,11 +1296,11 @@ package body Wuffs.Std.Tokadv is
       V_J := V_J + 1;
       goto G_Head_1;
       <<G_Done_2>>
-      Self.G_P_13_Outer2 := 0;
+      Self.G_P_16_Outer2 := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_13_Outer2 := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
-      Self.G_S_13_Outer2_J := V_J;
+      Self.G_P_16_Outer2 := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_S_16_Outer2_J := V_J;
       <<G_Exit>>
       return G_Status;
    end Outer2;
@@ -1237,13 +1326,17 @@ package body Wuffs.Std.Tokadv is
             then Wuffs.Base.Error_Disabled_By_Previous_Error
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
-      if Wuffs.Runtime.Shares_Storage (A => A_Dst,
-                                       Address => Self'Address,
-                                       Size_In_Bits => Self'Size)
+      if not Wuffs.Runtime.Valid_Bounds (A_Dst)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Dst,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Src)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Src,
                       Address => Self'Address,
                       Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Workbuf)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Workbuf,
                       Address => Self'Address,
@@ -1262,9 +1355,9 @@ package body Wuffs.Std.Tokadv is
       end if;
       Self.G_Active_Coroutine := 0;
       G_TW_Dst := Wuffs.Base.Tokens.To_Writer (M => A_Dst_Meta, Data_Length => A_Dst'Length);
-      G_Susp := Self.G_P_14_K5;
+      G_Susp := Self.G_P_17_K5;
       if G_Susp /= 0 then
-         V_K := Self.G_S_14_K5_K;
+         V_K := Self.G_S_17_K5_K;
       end if;
       case G_Susp is
          when 0 =>
@@ -1317,12 +1410,12 @@ package body Wuffs.Std.Tokadv is
       V_K := V_K + 1;
       goto G_Head_1;
       <<G_Done_2>>
-      Self.G_P_14_K5 := 0;
+      Self.G_P_17_K5 := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_14_K5 := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_17_K5 := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       Self.G_Active_Coroutine := (if Wuffs.Is_Suspension (G_Status) then 6 else 0);
-      Self.G_S_14_K5_K := V_K;
+      Self.G_S_17_K5_K := V_K;
       <<G_Exit>>
       Wuffs.Base.Tokens.Save (A_Dst_Meta, G_TW_Dst);
       if Wuffs.Is_Error (G_Status) then

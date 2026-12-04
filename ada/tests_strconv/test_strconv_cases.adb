@@ -162,14 +162,20 @@ procedure Test_Strconv_Cases is
       procedure Bare_Prefix (S : String) is
       begin
          Set (Three, S);
-         Check (Int_Conv.Parse_Number_U64
-                  (Three (0 .. 1), Parse_Number_XXX_Allow_Multiple_Leading_Zeroes).Status
-                = Wuffs.Base.Error_Bad_Argument, "bare prefix ", S (S'First .. S'First + 1));
+         for Prefixes in Boolean loop
+            Check (Int_Conv.Parse_Number_U64
+                     (Three (0 .. 1),
+                      Parse_Number_XXX_Allow_Multiple_Leading_Zeroes
+                      or (if Prefixes
+                          then Parse_Number_IXX_Allow_0D_Prefix or Parse_Number_IXX_Allow_0X_Prefix
+                          else 0)).Status
+                   = Wuffs.Base.Error_Bad_Argument, "bare prefix ", S (S'First .. S'First + 1));
+         end loop;
       end Bare_Prefix;
    begin
       for K in 1 .. U64_Str_Count loop
          Load (U64_Str_Data (U64_Str_End (K - 1) + 1 .. U64_Str_End (K)));
-         U := Int_Conv.Parse_Number_U64 (Buf (0 .. N - 1), Underscores);
+         U := Int_Conv.Parse_Number_U64 (Buf (0 .. N - 1), U64_Options);
          Check ((U.Status = Ok_Status) = U64_Want_Table (K).Ok
                 and then (if U64_Want_Table (K).Ok then U.Value = U64_Want_Table (K).Bits),
                 "upstream parse_number_u64 case ",
@@ -177,7 +183,7 @@ procedure Test_Strconv_Cases is
       end loop;
       for K in 1 .. I64_Str_Count loop
          Load (I64_Str_Data (I64_Str_End (K - 1) + 1 .. I64_Str_End (K)));
-         I := Int_Conv.Parse_Number_I64 (Buf (0 .. N - 1), Underscores);
+         I := Int_Conv.Parse_Number_I64 (Buf (0 .. N - 1), I64_Options);
          Check ((I.Status = Ok_Status) = I64_Want_Table (K).Ok
                 and then (if I64_Want_Table (K).Ok
                           then Int_Conv.Magnitude (I.Value) * (if I.Value < 0 then -1 else 1)
@@ -200,6 +206,41 @@ procedure Test_Strconv_Cases is
       Bare_Prefix ("0X7");
       Bare_Prefix ("0d7");
       Bare_Prefix ("0D7");
+
+      --  The 0d and 0x prefixes are opt-in (upstream commit a698cbde): each
+      --  only with its own option, for u64 and (after a sign) i64.
+      Load ("0d19");
+      Check (Int_Conv.Parse_Number_U64 (Buf (0 .. N - 1), 0).Status
+             = Wuffs.Base.Error_Bad_Argument, "u64 0d19, no option");
+      Check (Int_Conv.Parse_Number_U64 (Buf (0 .. N - 1), Parse_Number_IXX_Allow_0X_Prefix).Status
+             = Wuffs.Base.Error_Bad_Argument, "u64 0d19, ALLOW_0X_PREFIX");
+      Check (Int_Conv.Parse_Number_U64 (Buf (0 .. N - 1), Parse_Number_IXX_Allow_0D_Prefix)
+             = (Ok_Status, 19), "u64 0d19, ALLOW_0D_PREFIX");
+      Load ("0X1f");
+      Check (Int_Conv.Parse_Number_U64 (Buf (0 .. N - 1), 0).Status
+             = Wuffs.Base.Error_Bad_Argument, "u64 0X1f, no option");
+      Check (Int_Conv.Parse_Number_U64 (Buf (0 .. N - 1), Parse_Number_IXX_Allow_0D_Prefix).Status
+             = Wuffs.Base.Error_Bad_Argument, "u64 0X1f, ALLOW_0D_PREFIX");
+      Check (Int_Conv.Parse_Number_U64 (Buf (0 .. N - 1), Parse_Number_IXX_Allow_0X_Prefix)
+             = (Ok_Status, 31), "u64 0X1f, ALLOW_0X_PREFIX");
+      Load ("-0x_1f");
+      Check (Int_Conv.Parse_Number_I64 (Buf (0 .. N - 1), Underscores).Status
+             = Wuffs.Base.Error_Bad_Argument, "i64 -0x_1f, ALLOW_UNDERSCORES");
+      Check (Int_Conv.Parse_Number_I64
+               (Buf (0 .. N - 1), Underscores or Parse_Number_IXX_Allow_0X_Prefix)
+             = (Ok_Status, -31), "i64 -0x_1f, ALLOW_UNDERSCORES | ALLOW_0X_PREFIX");
+      Load ("+0D7");
+      Check (Int_Conv.Parse_Number_I64 (Buf (0 .. N - 1), Parse_Number_IXX_Allow_0X_Prefix).Status
+             = Wuffs.Base.Error_Bad_Argument, "i64 +0D7, ALLOW_0X_PREFIX");
+      Check (Int_Conv.Parse_Number_I64 (Buf (0 .. N - 1), Parse_Number_IXX_Allow_0D_Prefix)
+             = (Ok_Status, 7), "i64 +0D7, ALLOW_0D_PREFIX");
+      --  The reserved 0b and 0o bits change nothing.
+      Load ("0b1");
+      Check (Int_Conv.Parse_Number_U64 (Buf (0 .. N - 1), 16#0000_0500#).Status
+             = Wuffs.Base.Error_Bad_Argument, "u64 0b1, the reserved bits");
+      Load ("0o7");
+      Check (Int_Conv.Parse_Number_U64 (Buf (0 .. N - 1), 16#0000_0500#).Status
+             = Wuffs.Base.Error_Bad_Argument, "u64 0o7, the reserved bits");
 
       Load ("56_7__8");
       Check (Int_Conv.Parse_Number_U64 (Buf (0 .. N - 1), 0).Status

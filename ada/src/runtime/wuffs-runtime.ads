@@ -85,9 +85,14 @@ package Wuffs.Runtime with Preelaborate, SPARK_Mode => Off is
 
    Empty_Bytes : aliased constant Wuffs.Bytes := [1 .. 0 => 0];
 
+   --  The index in an array of a slice's element 0.  As C's pointer, it may
+   --  be one past the array's last element (Wuffs.Index'Last + 1 for an
+   --  array that ends at Wuffs.Index'Last) when the slice is empty.
+   subtype Slice_First is Wuffs.Offset range 0 .. Wuffs.Index'Last + 1;
+
    type RO_Slice_U8 is record
       Base   : not null Bytes_Constant_Access := Empty_Bytes'Access;
-      First  : Wuffs.Index := 1;  --  Index in Base.all of the slice's element 0.
+      First  : Slice_First := 1;  --  Index in Base.all of the slice's element 0.
       Length : Wuffs.Index := 0;
    end record;
 
@@ -137,7 +142,7 @@ package Wuffs.Runtime with Preelaborate, SPARK_Mode => Off is
 
    type Slice_U8 is record
       Base   : not null Bytes_Access := Empty_Bytes_Variable'Access;
-      First  : Wuffs.Index := 1;
+      First  : Slice_First := 1;
       Length : Wuffs.Index := 0;
    end record;
 
@@ -203,7 +208,7 @@ package Wuffs.Runtime with Preelaborate, SPARK_Mode => Off is
    --  Wuffs `r.since(mark: m)` and `w.since(mark: m)` are
    --  Data (Since_First (...) .. Since_Last (...)).
    function Since_First
-     (Data : Wuffs.Bytes; R : Wuffs.Base.IO.Reader; Mark : Wuffs.U64) return Wuffs.Index
+     (Data : Wuffs.Bytes; R : Wuffs.Base.IO.Reader; Mark : Wuffs.U64) return Slice_First
    is (Data'First + Wuffs.Base.IO.Since_Offset (R, Mark))
    with Inline;
 
@@ -213,7 +218,7 @@ package Wuffs.Runtime with Preelaborate, SPARK_Mode => Off is
    with Inline;
 
    function Since_First
-     (Data : Wuffs.Bytes; W : Wuffs.Base.IO.Writer; Mark : Wuffs.U64) return Wuffs.Index
+     (Data : Wuffs.Bytes; W : Wuffs.Base.IO.Writer; Mark : Wuffs.U64) return Slice_First
    is (Data'First + Wuffs.Base.IO.Since_Offset (W, Mark))
    with Inline;
 
@@ -370,6 +375,12 @@ package Wuffs.Runtime with Preelaborate, SPARK_Mode => Off is
    --  f. A token array (a token_writer argument) shares no storage with any
    --     byte array argument, and its meta describes it: see "Token
    --     buffers" above.
+   --  g. Every array argument has usable bounds (Valid_Bounds): an empty
+   --     Ada array may have any 'First at all, even Wuffs.Offset'First or
+   --     'Last, from which the code's index arithmetic (A'First + I,
+   --     A'First + Length - 1) would overflow.  (A non-empty one's bounds
+   --     are in Wuffs.Index by its type.)  For a nullable pixel buffer, as
+   --     under (b) and (d): only if it is not null.
    --
    --  Overlap between array arguments other than under (d) and (f) is NOT
    --  an error at entry: a destination buffer, a source buffer and a work
@@ -424,6 +435,17 @@ package Wuffs.Runtime with Preelaborate, SPARK_Mode => Off is
    --  parts of one array as destination palette and as source of a
    --  swizzle), and nothing here forbids that.
    ---------------------------------------------------------------------------
+
+   --  Rule (g) above: A is not empty, or its 'First is in 0 ..
+   --  Wuffs.Index'Last + 1, so that a slice of it fits Slice_First and no
+   --  index computed from it overflows Wuffs.Offset.
+   function Valid_Bounds (A : Wuffs.Bytes) return Boolean
+   is (A'Length > 0 or else A'First in Slice_First)
+   with Inline;
+
+   function Valid_Bounds (A : Wuffs.U64_Array) return Boolean
+   is (A'Length > 0 or else A'First in Slice_First)
+   with Inline;
 
    --  True if A has an element in the Size_In_Bits bits of storage that
    --  start at Address (a decoder object: Self'Address and Self'Size).
@@ -659,7 +681,17 @@ package Wuffs.Runtime with Preelaborate, SPARK_Mode => Off is
 
    function Get_Quirk (Self : Hasher_U32; A_Key : Wuffs.U32) return Wuffs.U64 is abstract;
 
+   function Get_Quirk_U64 (Self : Hasher_U32; A_Key : Wuffs.U32) return Wuffs.U64 is abstract;
+
    function Set_Quirk
+     (Self : in out Hasher_U32; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
+   is abstract;
+
+   function Set_Quirk_Bytes
+     (Self : in out Hasher_U32; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status
+   is abstract;
+
+   function Set_Quirk_U64
      (Self : in out Hasher_U32; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
    is abstract;
 
@@ -678,7 +710,17 @@ package Wuffs.Runtime with Preelaborate, SPARK_Mode => Off is
 
    function Get_Quirk (Self : Hasher_U64; A_Key : Wuffs.U32) return Wuffs.U64 is abstract;
 
+   function Get_Quirk_U64 (Self : Hasher_U64; A_Key : Wuffs.U32) return Wuffs.U64 is abstract;
+
    function Set_Quirk
+     (Self : in out Hasher_U64; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
+   is abstract;
+
+   function Set_Quirk_Bytes
+     (Self : in out Hasher_U64; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status
+   is abstract;
+
+   function Set_Quirk_U64
      (Self : in out Hasher_U64; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
    is abstract;
 
@@ -698,7 +740,17 @@ package Wuffs.Runtime with Preelaborate, SPARK_Mode => Off is
 
    function Get_Quirk (Self : Hasher_Bitvec256; A_Key : Wuffs.U32) return Wuffs.U64 is abstract;
 
+   function Get_Quirk_U64 (Self : Hasher_Bitvec256; A_Key : Wuffs.U32) return Wuffs.U64 is abstract;
+
    function Set_Quirk
+     (Self : in out Hasher_Bitvec256; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
+   is abstract;
+
+   function Set_Quirk_Bytes
+     (Self : in out Hasher_Bitvec256; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status
+   is abstract;
+
+   function Set_Quirk_U64
      (Self : in out Hasher_Bitvec256; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
    is abstract;
 
@@ -720,7 +772,17 @@ package Wuffs.Runtime with Preelaborate, SPARK_Mode => Off is
 
    function Get_Quirk (Self : IO_Transformer; A_Key : Wuffs.U32) return Wuffs.U64 is abstract;
 
+   function Get_Quirk_U64 (Self : IO_Transformer; A_Key : Wuffs.U32) return Wuffs.U64 is abstract;
+
    function Set_Quirk
+     (Self : in out IO_Transformer; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
+   is abstract;
+
+   function Set_Quirk_Bytes
+     (Self : in out IO_Transformer; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status
+   is abstract;
+
+   function Set_Quirk_U64
      (Self : in out IO_Transformer; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
    is abstract;
 
@@ -786,6 +848,8 @@ package Wuffs.Runtime with Preelaborate, SPARK_Mode => Off is
 
    function Get_Quirk (Self : Image_Decoder; A_Key : Wuffs.U32) return Wuffs.U64 is abstract;
 
+   function Get_Quirk_U64 (Self : Image_Decoder; A_Key : Wuffs.U32) return Wuffs.U64 is abstract;
+
    function Num_Animation_Loops (Self : Image_Decoder) return Wuffs.U32 is abstract;
 
    function Num_Decoded_Frame_Configs (Self : Image_Decoder) return Wuffs.U64 is abstract;
@@ -798,6 +862,14 @@ package Wuffs.Runtime with Preelaborate, SPARK_Mode => Off is
    is abstract;
 
    function Set_Quirk
+     (Self : in out Image_Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
+   is abstract;
+
+   function Set_Quirk_Bytes
+     (Self : in out Image_Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status
+   is abstract;
+
+   function Set_Quirk_U64
      (Self : in out Image_Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
    is abstract;
 
@@ -842,7 +914,17 @@ package Wuffs.Runtime with Preelaborate, SPARK_Mode => Off is
 
    function Get_Quirk (Self : Token_Decoder; A_Key : Wuffs.U32) return Wuffs.U64 is abstract;
 
+   function Get_Quirk_U64 (Self : Token_Decoder; A_Key : Wuffs.U32) return Wuffs.U64 is abstract;
+
    function Set_Quirk
+     (Self : in out Token_Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
+   is abstract;
+
+   function Set_Quirk_Bytes
+     (Self : in out Token_Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status
+   is abstract;
+
+   function Set_Quirk_U64
      (Self : in out Token_Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
    is abstract;
 

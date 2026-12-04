@@ -1261,11 +1261,11 @@ procedure Test_Image is
          IMS.Chaos_Pal := [others => Canary];
       end if;
       for I in 1 .. Run.Num_Quirks loop
-         St := D.Set_Quirk (A_Key => Run.Quirks (I), A_Value => Run.Values (I));
+         St := D.Set_Quirk_U64 (A_Key => Run.Quirks (I), A_Value => Run.Values (I));
          Begin_Line ("q");
          Put_Status (St);
          KV ("key", Wuffs.U64 (Run.Quirks (I)));
-         KV ("get", D.Get_Quirk (Run.Quirks (I)));
+         KV ("get", D.Get_Quirk_U64 (Run.Quirks (I)));
          Ada.Text_IO.New_Line;
       end loop;
       if Run.Meta then

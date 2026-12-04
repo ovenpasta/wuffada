@@ -7,7 +7,7 @@ on:
     branches: [ "main" ]
 
 env:
-  WUFFS_COMMIT: 4b527a3d5affb776b0f95b5b8ff196830aaf5bc7
+  WUFFS_COMMIT: dbe30ce332ea5f245954088cd604a67c14fbd410
 
 jobs:
   #  The library as a user gets it: every build variant, the example, and

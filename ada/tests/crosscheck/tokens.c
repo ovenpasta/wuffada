@@ -112,11 +112,11 @@ static void initialize(int format, uint32_t quirks) {
                                         0);
     for (uint32_t i = 0; !s.repr && i < JSON_QUIRKS_COUNT; i++) {
       if (quirks & (1u << i)) {
-        s = wuffs_json__decoder__set_quirk(&g_json, JSON_QUIRKS_BASE | i, 1);
+        s = wuffs_json__decoder__set_quirk_u64(&g_json, JSON_QUIRKS_BASE | i, 1);
         if (!s.repr &&
-            wuffs_json__decoder__get_quirk(&g_json, JSON_QUIRKS_BASE | i) !=
+            wuffs_json__decoder__get_quirk_u64(&g_json, JSON_QUIRKS_BASE | i) !=
                 1) {
-          fprintf(stderr, "tokens: get_quirk\n");
+          fprintf(stderr, "tokens: get_quirk_u64\n");
           exit(1);
         }
       }

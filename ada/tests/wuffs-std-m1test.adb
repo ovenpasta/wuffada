@@ -356,7 +356,11 @@ package body Wuffs.Std.M1test is
       if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
          return 0;
       end if;
-      if Wuffs.Runtime.Shares_Storage (A => A_X, Address => Self'Address, Size_In_Bits => Self'Size)
+      if not Wuffs.Runtime.Valid_Bounds (A_X)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_X,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
       then
          Self.Magic := Wuffs.Runtime.Magic_Disabled;
          return 0;
@@ -452,7 +456,11 @@ package body Wuffs.Std.M1test is
       if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
          return 0;
       end if;
-      if Wuffs.Runtime.Shares_Storage (A => A_X, Address => Self'Address, Size_In_Bits => Self'Size)
+      if not Wuffs.Runtime.Valid_Bounds (A_X)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_X,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
       then
          Self.Magic := Wuffs.Runtime.Magic_Disabled;
          return 0;
@@ -583,7 +591,11 @@ package body Wuffs.Std.M1test is
       if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
          return 0;
       end if;
-      if Wuffs.Runtime.Shares_Storage (A => A_X, Address => Self'Address, Size_In_Bits => Self'Size)
+      if not Wuffs.Runtime.Valid_Bounds (A_X)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_X,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
       then
          Self.Magic := Wuffs.Runtime.Magic_Disabled;
          return 0;

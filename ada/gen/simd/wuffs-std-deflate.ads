@@ -96,6 +96,17 @@ package Wuffs.Std.Deflate with Preelaborate is
    overriding function Set_Quirk
      (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
 
+   --  Wuffs: func decoder.get_quirk_u64
+   overriding function Get_Quirk_U64 (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64;
+
+   --  Wuffs: func decoder.set_quirk_u64
+   overriding function Set_Quirk_U64
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
+
+   --  Wuffs: func decoder.set_quirk_bytes
+   overriding function Set_Quirk_Bytes
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status;
+
    --  Wuffs: func decoder.dst_history_retain_length
    overriding function Dst_History_Retain_Length
      (Self : Decoder) return Wuffs.Base.Ints.Optional_U63;
@@ -190,35 +201,35 @@ private
       F_History : Wuffs.Bytes (0 .. 33024);
       F_Code_Lengths : Wuffs.Bytes (0 .. 319);
       G_Choosy_Decode_Huffman_Fast64 : Wuffs.U8 := 0;
-      G_P_6_Transform_Io : Wuffs.U32 := 0;
-      G_P_7_Do_Transform_Io : Wuffs.U32 := 0;
-      G_P_8_Decode_Blocks : Wuffs.U32 := 0;
-      G_S_8_Decode_Blocks_Final : Wuffs.U32 := 0;
-      G_Scratch_9_Decode_Uncompressed : Wuffs.U64 := 0;
-      G_P_9_Decode_Uncompressed : Wuffs.U32 := 0;
-      G_S_9_Decode_Uncompressed_Length : Wuffs.U32 := 0;
-      G_P_11_Init_Dynamic_Huffman : Wuffs.U32 := 0;
-      G_S_11_Init_Dynamic_Huffman_Bits : Wuffs.U32 := 0;
-      G_S_11_Init_Dynamic_Huffman_N_Bits : Wuffs.U32 := 0;
-      G_S_11_Init_Dynamic_Huffman_N_Lit : G_U32_Range_0_288 := 0;
-      G_S_11_Init_Dynamic_Huffman_N_Dist : G_U32_Range_0_32 := 0;
-      G_S_11_Init_Dynamic_Huffman_N_Clen : G_U32_Range_0_19 := 0;
-      G_S_11_Init_Dynamic_Huffman_I : Wuffs.U32 := 0;
-      G_S_11_Init_Dynamic_Huffman_Mask : G_U32_Range_0_511 := 0;
-      G_S_11_Init_Dynamic_Huffman_N_Extra_Bits : G_U32_Range_0_7 := 0;
-      G_S_11_Init_Dynamic_Huffman_Rep_Symbol : G_U8_Range_0_15 := 0;
-      G_S_11_Init_Dynamic_Huffman_Rep_Count : Wuffs.U32 := 0;
-      G_P_16_Decode_Huffman_Slow : Wuffs.U32 := 0;
-      G_Scratch_16_Decode_Huffman_Slow : Wuffs.U64 := 0;
-      G_S_16_Decode_Huffman_Slow_Bits : Wuffs.U32 := 0;
-      G_S_16_Decode_Huffman_Slow_N_Bits : Wuffs.U32 := 0;
-      G_S_16_Decode_Huffman_Slow_Table_Entry_N_Bits : G_U32_Range_0_15 := 0;
-      G_S_16_Decode_Huffman_Slow_Lmask : G_U32_Range_0_511 := 0;
-      G_S_16_Decode_Huffman_Slow_Dmask : G_U32_Range_0_511 := 0;
-      G_S_16_Decode_Huffman_Slow_Redir_Top : G_U32_Range_0_65535 := 0;
-      G_S_16_Decode_Huffman_Slow_Redir_Mask : G_U32_Range_0_32767 := 0;
-      G_S_16_Decode_Huffman_Slow_Length : G_U32_Range_0_258 := 0;
-      G_S_16_Decode_Huffman_Slow_Dist_Minus_1 : G_U32_Range_0_32767 := 0;
+      G_P_9_Transform_Io : Wuffs.U32 := 0;
+      G_P_10_Do_Transform_Io : Wuffs.U32 := 0;
+      G_P_11_Decode_Blocks : Wuffs.U32 := 0;
+      G_S_11_Decode_Blocks_Final : Wuffs.U32 := 0;
+      G_Scratch_12_Decode_Uncompressed : Wuffs.U64 := 0;
+      G_P_12_Decode_Uncompressed : Wuffs.U32 := 0;
+      G_S_12_Decode_Uncompressed_Length : Wuffs.U32 := 0;
+      G_P_14_Init_Dynamic_Huffman : Wuffs.U32 := 0;
+      G_S_14_Init_Dynamic_Huffman_Bits : Wuffs.U32 := 0;
+      G_S_14_Init_Dynamic_Huffman_N_Bits : Wuffs.U32 := 0;
+      G_S_14_Init_Dynamic_Huffman_N_Lit : G_U32_Range_0_288 := 0;
+      G_S_14_Init_Dynamic_Huffman_N_Dist : G_U32_Range_0_32 := 0;
+      G_S_14_Init_Dynamic_Huffman_N_Clen : G_U32_Range_0_19 := 0;
+      G_S_14_Init_Dynamic_Huffman_I : Wuffs.U32 := 0;
+      G_S_14_Init_Dynamic_Huffman_Mask : G_U32_Range_0_511 := 0;
+      G_S_14_Init_Dynamic_Huffman_N_Extra_Bits : G_U32_Range_0_7 := 0;
+      G_S_14_Init_Dynamic_Huffman_Rep_Symbol : G_U8_Range_0_15 := 0;
+      G_S_14_Init_Dynamic_Huffman_Rep_Count : Wuffs.U32 := 0;
+      G_P_19_Decode_Huffman_Slow : Wuffs.U32 := 0;
+      G_Scratch_19_Decode_Huffman_Slow : Wuffs.U64 := 0;
+      G_S_19_Decode_Huffman_Slow_Bits : Wuffs.U32 := 0;
+      G_S_19_Decode_Huffman_Slow_N_Bits : Wuffs.U32 := 0;
+      G_S_19_Decode_Huffman_Slow_Table_Entry_N_Bits : G_U32_Range_0_15 := 0;
+      G_S_19_Decode_Huffman_Slow_Lmask : G_U32_Range_0_511 := 0;
+      G_S_19_Decode_Huffman_Slow_Dmask : G_U32_Range_0_511 := 0;
+      G_S_19_Decode_Huffman_Slow_Redir_Top : G_U32_Range_0_65535 := 0;
+      G_S_19_Decode_Huffman_Slow_Redir_Mask : G_U32_Range_0_32767 := 0;
+      G_S_19_Decode_Huffman_Slow_Length : G_U32_Range_0_258 := 0;
+      G_S_19_Decode_Huffman_Slow_Dist_Minus_1 : G_U32_Range_0_32767 := 0;
    end record
    with Put_Image => G_Put_Image;
 

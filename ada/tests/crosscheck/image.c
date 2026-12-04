@@ -666,12 +666,12 @@ static void do_case(int id, char* line) {
   g_last_io = 0;
   for (int i = 0; i < g_run.num_quirks; i++) {
     wuffs_base__status st =
-        wuffs_base__image_decoder__set_quirk(g_dec, g_run.quirks[i],
+        wuffs_base__image_decoder__set_quirk_u64(g_dec, g_run.quirks[i],
                                              g_run.values[i]);
     printf("= %d q", id);
     put_status(st);
     kv("key", g_run.quirks[i]);
-    kv("get", wuffs_base__image_decoder__get_quirk(g_dec, g_run.quirks[i]));
+    kv("get", wuffs_base__image_decoder__get_quirk_u64(g_dec, g_run.quirks[i]));
     printf("\n");
   }
   if (g_run.meta) {

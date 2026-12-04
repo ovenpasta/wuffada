@@ -89,6 +89,17 @@ package Wuffs.Std.Xz with Preelaborate is
    overriding function Set_Quirk
      (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
 
+   --  Wuffs: func decoder.get_quirk_u64
+   overriding function Get_Quirk_U64 (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64;
+
+   --  Wuffs: func decoder.set_quirk_u64
+   overriding function Set_Quirk_U64
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
+
+   --  Wuffs: func decoder.set_quirk_bytes
+   overriding function Set_Quirk_Bytes
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status;
+
    --  Wuffs: func decoder.dst_history_retain_length
    overriding function Dst_History_Retain_Length
      (Self : Decoder) return Wuffs.Base.Ints.Optional_U63;
@@ -172,27 +183,27 @@ private
       F_Sha256 : Wuffs.Std.Sha256.Hasher;
       F_Lzma : Wuffs.Std.Lzma.Decoder;
       G_Choosy_Apply_Non_Final_Filters : Wuffs.U8 := 0;
-      G_P_14_Transform_Io : Wuffs.U32 := 0;
-      G_Scratch_15_Do_Transform_Io : Wuffs.U64 := 0;
-      G_P_15_Do_Transform_Io : Wuffs.U32 := 0;
-      G_S_15_Do_Transform_Io_Checksum32_Have : Wuffs.U32 := 0;
-      G_S_15_Do_Transform_Io_Checksum32_Want : Wuffs.U32 := 0;
-      G_S_15_Do_Transform_Io_Checksum256_Have : Wuffs.Base.Ints.Bitvec256 := [others => 0];
-      G_S_15_Do_Transform_Io_Compressed_Size : Wuffs.U64 := 0;
-      G_S_15_Do_Transform_Io_Uncompressed_Size : Wuffs.U64 := 0;
-      G_P_16_Decode_Block_Header_With_Padding : Wuffs.U32 := 0;
-      G_S_16_Decode_Block_Header_With_Padding_Padded_Size_Have : Wuffs.U64 := 0;
-      G_S_16_Decode_Block_Header_With_Padding_Padded_Size_Want : Wuffs.U64 := 0;
-      G_Scratch_17_Decode_Block_Header_Sans_Padding : Wuffs.U64 := 0;
-      G_P_17_Decode_Block_Header_Sans_Padding : Wuffs.U32 := 0;
-      G_S_17_Decode_Block_Header_Sans_Padding_Flags : Wuffs.U8 := 0;
-      G_S_17_Decode_Block_Header_Sans_Padding_Filter_Id : Wuffs.U8 := 0;
-      G_S_17_Decode_Block_Header_Sans_Padding_Shift : Wuffs.U32 := 0;
-      G_S_17_Decode_Block_Header_Sans_Padding_F : Wuffs.U32 := 0;
-      G_P_18_Verify_Index : Wuffs.U32 := 0;
-      G_S_18_Verify_Index_Shift : Wuffs.U32 := 0;
-      G_Scratch_19_Verify_Footer : Wuffs.U64 := 0;
-      G_P_19_Verify_Footer : Wuffs.U32 := 0;
+      G_P_17_Transform_Io : Wuffs.U32 := 0;
+      G_Scratch_18_Do_Transform_Io : Wuffs.U64 := 0;
+      G_P_18_Do_Transform_Io : Wuffs.U32 := 0;
+      G_S_18_Do_Transform_Io_Checksum32_Have : Wuffs.U32 := 0;
+      G_S_18_Do_Transform_Io_Checksum32_Want : Wuffs.U32 := 0;
+      G_S_18_Do_Transform_Io_Checksum256_Have : Wuffs.Base.Ints.Bitvec256 := [others => 0];
+      G_S_18_Do_Transform_Io_Compressed_Size : Wuffs.U64 := 0;
+      G_S_18_Do_Transform_Io_Uncompressed_Size : Wuffs.U64 := 0;
+      G_P_19_Decode_Block_Header_With_Padding : Wuffs.U32 := 0;
+      G_S_19_Decode_Block_Header_With_Padding_Padded_Size_Have : Wuffs.U64 := 0;
+      G_S_19_Decode_Block_Header_With_Padding_Padded_Size_Want : Wuffs.U64 := 0;
+      G_Scratch_20_Decode_Block_Header_Sans_Padding : Wuffs.U64 := 0;
+      G_P_20_Decode_Block_Header_Sans_Padding : Wuffs.U32 := 0;
+      G_S_20_Decode_Block_Header_Sans_Padding_Flags : Wuffs.U8 := 0;
+      G_S_20_Decode_Block_Header_Sans_Padding_Filter_Id : Wuffs.U8 := 0;
+      G_S_20_Decode_Block_Header_Sans_Padding_Shift : Wuffs.U32 := 0;
+      G_S_20_Decode_Block_Header_Sans_Padding_F : Wuffs.U32 := 0;
+      G_P_21_Verify_Index : Wuffs.U32 := 0;
+      G_S_21_Verify_Index_Shift : Wuffs.U32 := 0;
+      G_Scratch_22_Verify_Footer : Wuffs.U64 := 0;
+      G_P_22_Verify_Footer : Wuffs.U32 := 0;
    end record
    with Put_Image => G_Put_Image;
 

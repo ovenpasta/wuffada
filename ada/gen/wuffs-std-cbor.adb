@@ -69,15 +69,40 @@ package body Wuffs.Std.Cbor is
       for G_I0 in Self.F_Container_Num_Remaining'Range loop
          Self.F_Container_Num_Remaining (G_I0) := 0;
       end loop;
-      Self.G_P_4_Decode_Tokens := 0;
-      Self.G_S_4_Decode_Tokens_String_Length := 0;
-      Self.G_S_4_Decode_Tokens_Depth := 0;
-      Self.G_S_4_Decode_Tokens_Tagged := False;
-      Self.G_S_4_Decode_Tokens_Indefinite_String_Major_Type := 0;
+      Self.G_P_7_Decode_Tokens := 0;
+      Self.G_S_7_Decode_Tokens_String_Length := 0;
+      Self.G_S_7_Decode_Tokens_Depth := 0;
+      Self.G_S_7_Decode_Tokens_Tagged := False;
+      Self.G_S_7_Decode_Tokens_Indefinite_String_Major_Type := 0;
       Self.Magic := Wuffs.Runtime.Magic_Initialized;
    end Initialize;
 
    overriding function Get_Quirk (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64 is
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized
+           and then Self.Magic /= Wuffs.Runtime.Magic_Disabled
+      then
+         return 0;
+      end if;
+      return Get_Quirk_U64 (Self, A_Key);
+   end Get_Quirk;
+
+   overriding function Set_Quirk
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
+   is
+      V_Status : Wuffs.Status := Wuffs.Ok_Status;
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
+         return
+           (if Self.Magic = Wuffs.Runtime.Magic_Disabled
+            then Wuffs.Base.Error_Disabled_By_Previous_Error
+            else Wuffs.Base.Error_Initialize_Not_Called);
+      end if;
+      V_Status := Set_Quirk_U64 (Self, A_Key => A_Key, A_Value => A_Value);
+      return Wuffs.Base.Ensure_Not_A_Suspension (V_Status);
+   end Set_Quirk;
+
+   overriding function Get_Quirk_U64 (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64 is
       pragma Unreferenced (A_Key);
    begin
       if Self.Magic /= Wuffs.Runtime.Magic_Initialized
@@ -86,9 +111,9 @@ package body Wuffs.Std.Cbor is
          return 0;
       end if;
       return 0;
-   end Get_Quirk;
+   end Get_Quirk_U64;
 
-   overriding function Set_Quirk
+   overriding function Set_Quirk_U64
      (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
    is
       pragma Unmodified (Self);
@@ -102,7 +127,30 @@ package body Wuffs.Std.Cbor is
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
       return Wuffs.Base.Error_Unsupported_Option;
-   end Set_Quirk;
+   end Set_Quirk_U64;
+
+   overriding function Set_Quirk_Bytes
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status
+   is
+      pragma Unreferenced (A_Key);
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
+         return
+           (if Self.Magic = Wuffs.Runtime.Magic_Disabled
+            then Wuffs.Base.Error_Disabled_By_Previous_Error
+            else Wuffs.Base.Error_Initialize_Not_Called);
+      end if;
+      if not Wuffs.Runtime.Valid_Bounds (A_Value)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Value,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
+      then
+         Self.Magic := Wuffs.Runtime.Magic_Disabled;
+         return Wuffs.Base.Error_Bad_Argument;
+      end if;
+      return Wuffs.Base.Error_Unsupported_Option;
+   end Set_Quirk_Bytes;
 
    overriding function Workbuf_Len (Self : Decoder) return Wuffs.Base.Ranges.Range_II_U64 is
    begin
@@ -151,13 +199,17 @@ package body Wuffs.Std.Cbor is
             then Wuffs.Base.Error_Disabled_By_Previous_Error
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
-      if Wuffs.Runtime.Shares_Storage (A => A_Dst,
-                                       Address => Self'Address,
-                                       Size_In_Bits => Self'Size)
+      if not Wuffs.Runtime.Valid_Bounds (A_Dst)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Dst,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Src)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Src,
                       Address => Self'Address,
                       Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Workbuf)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Workbuf,
                       Address => Self'Address,
@@ -177,12 +229,12 @@ package body Wuffs.Std.Cbor is
       Self.G_Active_Coroutine := 0;
       G_TW_Dst := Wuffs.Base.Tokens.To_Writer (M => A_Dst_Meta, Data_Length => A_Dst'Length);
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_4_Decode_Tokens;
+      G_Susp := Self.G_P_7_Decode_Tokens;
       if G_Susp /= 0 then
-         V_String_Length := Self.G_S_4_Decode_Tokens_String_Length;
-         V_Depth := Self.G_S_4_Decode_Tokens_Depth;
-         V_Tagged := Self.G_S_4_Decode_Tokens_Tagged;
-         V_Indefinite_String_Major_Type := Self.G_S_4_Decode_Tokens_Indefinite_String_Major_Type;
+         V_String_Length := Self.G_S_7_Decode_Tokens_String_Length;
+         V_Depth := Self.G_S_7_Decode_Tokens_Depth;
+         V_Tagged := Self.G_S_7_Decode_Tokens_Tagged;
+         V_Indefinite_String_Major_Type := Self.G_S_7_Decode_Tokens_Indefinite_String_Major_Type;
       end if;
       case G_Susp is
          when 0 =>
@@ -396,13 +448,20 @@ package body Wuffs.Std.Cbor is
       end if;
       if V_C_Minor < 16#1C# then
          if V_String_Length = 0 then
+            V_Continued := 0;
+            if V_Indefinite_String_Major_Type > 0 then
+               V_Continued := 1;
+            end if;
             Wuffs.Base.Tokens.Write_Simple_Token_Fast
               (Data => A_Dst,
                W => G_TW_Dst,
                Value_Major => 0,
                Value_Minor => 16#40_0100#,
-               Continued => 0,
+               Continued => V_Continued,
                Length => Wuffs.U32 (TOKEN_LENGTHS (Wuffs.Index (V_C_Minor))));
+            if V_Indefinite_String_Major_Type > 0 then
+               goto G_Continue_1_Outer;
+            end if;
             goto G_Done_4;
          end if;
          Wuffs.Base.Tokens.Write_Simple_Token_Fast
@@ -492,13 +551,20 @@ package body Wuffs.Std.Cbor is
       end if;
       if V_C_Minor < 16#1C# then
          if V_String_Length = 0 then
+            V_Continued := 0;
+            if V_Indefinite_String_Major_Type > 0 then
+               V_Continued := 1;
+            end if;
             Wuffs.Base.Tokens.Write_Simple_Token_Fast
               (Data => A_Dst,
                W => G_TW_Dst,
                Value_Major => 0,
                Value_Minor => 16#40_0113#,
-               Continued => 0,
+               Continued => V_Continued,
                Length => Wuffs.U32 (TOKEN_LENGTHS (Wuffs.Index (V_C_Minor))));
+            if V_Indefinite_String_Major_Type > 0 then
+               goto G_Continue_1_Outer;
+            end if;
             goto G_Done_4;
          end if;
          Wuffs.Base.Tokens.Write_Simple_Token_Fast
@@ -614,7 +680,7 @@ package body Wuffs.Std.Cbor is
          Value_Minor => V_Vminor,
          Continued => 0,
          Length => Wuffs.U32 (TOKEN_LENGTHS (Wuffs.Index (V_C_Minor))));
-      if V_C_Minor = 16#00# then
+      if V_C_Minor < 16#1C# and then V_String_Length = 0 then
          Wuffs.Base.Tokens.Write_Simple_Token_Fast
            (Data => A_Dst,
             W => G_TW_Dst,
@@ -671,7 +737,7 @@ package body Wuffs.Std.Cbor is
          Value_Minor => V_Vminor,
          Continued => 0,
          Length => Wuffs.U32 (TOKEN_LENGTHS (Wuffs.Index (V_C_Minor))));
-      if V_C_Minor = 16#00# then
+      if V_C_Minor < 16#1C# and then V_String_Length = 0 then
          Wuffs.Base.Tokens.Write_Simple_Token_Fast
            (Data => A_Dst,
             W => G_TW_Dst,
@@ -917,15 +983,15 @@ package body Wuffs.Std.Cbor is
       <<G_Done_2>>
       Self.F_End_Of_Data := True;
       <<G_Ok>>
-      Self.G_P_4_Decode_Tokens := 0;
+      Self.G_P_7_Decode_Tokens := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_4_Decode_Tokens := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_7_Decode_Tokens := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       Self.G_Active_Coroutine := (if Wuffs.Is_Suspension (G_Status) then 1 else 0);
-      Self.G_S_4_Decode_Tokens_String_Length := V_String_Length;
-      Self.G_S_4_Decode_Tokens_Depth := V_Depth;
-      Self.G_S_4_Decode_Tokens_Tagged := V_Tagged;
-      Self.G_S_4_Decode_Tokens_Indefinite_String_Major_Type := V_Indefinite_String_Major_Type;
+      Self.G_S_7_Decode_Tokens_String_Length := V_String_Length;
+      Self.G_S_7_Decode_Tokens_Depth := V_Depth;
+      Self.G_S_7_Decode_Tokens_Tagged := V_Tagged;
+      Self.G_S_7_Decode_Tokens_Indefinite_String_Major_Type := V_Indefinite_String_Major_Type;
       <<G_Exit>>
       Wuffs.Base.Tokens.Save (A_Dst_Meta, G_TW_Dst);
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);

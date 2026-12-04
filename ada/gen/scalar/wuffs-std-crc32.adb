@@ -718,6 +718,31 @@ package body Wuffs.Std.Crc32 is
    procedure Up (Self : in out Ieee_Hasher; A_X : Wuffs.Bytes);
 
    overriding function Get_Quirk (Self : Ieee_Hasher; A_Key : Wuffs.U32) return Wuffs.U64 is
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized
+           and then Self.Magic /= Wuffs.Runtime.Magic_Disabled
+      then
+         return 0;
+      end if;
+      return Get_Quirk_U64 (Self, A_Key);
+   end Get_Quirk;
+
+   overriding function Set_Quirk
+     (Self : in out Ieee_Hasher; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
+   is
+      V_Status : Wuffs.Status := Wuffs.Ok_Status;
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
+         return
+           (if Self.Magic = Wuffs.Runtime.Magic_Disabled
+            then Wuffs.Base.Error_Disabled_By_Previous_Error
+            else Wuffs.Base.Error_Initialize_Not_Called);
+      end if;
+      V_Status := Set_Quirk_U64 (Self, A_Key => A_Key, A_Value => A_Value);
+      return Wuffs.Base.Ensure_Not_A_Suspension (V_Status);
+   end Set_Quirk;
+
+   overriding function Get_Quirk_U64 (Self : Ieee_Hasher; A_Key : Wuffs.U32) return Wuffs.U64 is
       pragma Unreferenced (A_Key);
    begin
       if Self.Magic /= Wuffs.Runtime.Magic_Initialized
@@ -726,9 +751,9 @@ package body Wuffs.Std.Crc32 is
          return 0;
       end if;
       return 0;
-   end Get_Quirk;
+   end Get_Quirk_U64;
 
-   overriding function Set_Quirk
+   overriding function Set_Quirk_U64
      (Self : in out Ieee_Hasher; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
    is
       pragma Unmodified (Self);
@@ -742,14 +767,41 @@ package body Wuffs.Std.Crc32 is
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
       return Wuffs.Base.Error_Unsupported_Option;
-   end Set_Quirk;
+   end Set_Quirk_U64;
+
+   overriding function Set_Quirk_Bytes
+     (Self : in out Ieee_Hasher; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status
+   is
+      pragma Unreferenced (A_Key);
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
+         return
+           (if Self.Magic = Wuffs.Runtime.Magic_Disabled
+            then Wuffs.Base.Error_Disabled_By_Previous_Error
+            else Wuffs.Base.Error_Initialize_Not_Called);
+      end if;
+      if not Wuffs.Runtime.Valid_Bounds (A_Value)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Value,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
+      then
+         Self.Magic := Wuffs.Runtime.Magic_Disabled;
+         return Wuffs.Base.Error_Bad_Argument;
+      end if;
+      return Wuffs.Base.Error_Unsupported_Option;
+   end Set_Quirk_Bytes;
 
    overriding procedure Update (Self : in out Ieee_Hasher; A_X : Wuffs.Bytes) is
    begin
       if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
          return;
       end if;
-      if Wuffs.Runtime.Shares_Storage (A => A_X, Address => Self'Address, Size_In_Bits => Self'Size)
+      if not Wuffs.Runtime.Valid_Bounds (A_X)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_X,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
       then
          Self.Magic := Wuffs.Runtime.Magic_Disabled;
          return;
@@ -767,7 +819,11 @@ package body Wuffs.Std.Crc32 is
       if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
          return 0;
       end if;
-      if Wuffs.Runtime.Shares_Storage (A => A_X, Address => Self'Address, Size_In_Bits => Self'Size)
+      if not Wuffs.Runtime.Valid_Bounds (A_X)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_X,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
       then
          Self.Magic := Wuffs.Runtime.Magic_Disabled;
          return 0;

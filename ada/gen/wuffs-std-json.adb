@@ -289,14 +289,14 @@ package body Wuffs.Std.Json is
       for G_I0 in Self.F_Stack'Range loop
          Self.F_Stack (G_I0) := 0;
       end loop;
-      Self.G_P_4_Decode_Tokens := 0;
-      Self.G_S_4_Decode_Tokens_Depth := 0;
-      Self.G_S_4_Decode_Tokens_Expect := 0;
-      Self.G_S_4_Decode_Tokens_Expect_After_Value := 0;
-      Self.G_P_7_Decode_Leading := 0;
-      Self.G_P_8_Decode_Comment := 0;
-      Self.G_P_9_Decode_Inf_Nan := 0;
-      Self.G_P_10_Decode_Trailer := 0;
+      Self.G_P_7_Decode_Tokens := 0;
+      Self.G_S_7_Decode_Tokens_Depth := 0;
+      Self.G_S_7_Decode_Tokens_Expect := 0;
+      Self.G_S_7_Decode_Tokens_Expect_After_Value := 0;
+      Self.G_P_10_Decode_Leading := 0;
+      Self.G_P_11_Decode_Comment := 0;
+      Self.G_P_12_Decode_Inf_Nan := 0;
+      Self.G_P_13_Decode_Trailer := 0;
       Self.Magic := Wuffs.Runtime.Magic_Initialized;
    end Initialize;
 
@@ -352,6 +352,31 @@ package body Wuffs.Std.Json is
       return Wuffs.Status;
 
    overriding function Get_Quirk (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64 is
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized
+           and then Self.Magic /= Wuffs.Runtime.Magic_Disabled
+      then
+         return 0;
+      end if;
+      return Get_Quirk_U64 (Self, A_Key);
+   end Get_Quirk;
+
+   overriding function Set_Quirk
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
+   is
+      V_Status : Wuffs.Status := Wuffs.Ok_Status;
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
+         return
+           (if Self.Magic = Wuffs.Runtime.Magic_Disabled
+            then Wuffs.Base.Error_Disabled_By_Previous_Error
+            else Wuffs.Base.Error_Initialize_Not_Called);
+      end if;
+      V_Status := Set_Quirk_U64 (Self, A_Key => A_Key, A_Value => A_Value);
+      return Wuffs.Base.Ensure_Not_A_Suspension (V_Status);
+   end Set_Quirk;
+
+   overriding function Get_Quirk_U64 (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64 is
       V_Key : Wuffs.U32 range 0 .. 3127310335 := 0;
    begin
       if Self.Magic /= Wuffs.Runtime.Magic_Initialized
@@ -368,9 +393,9 @@ package body Wuffs.Std.Json is
          end if;
       end if;
       return 0;
-   end Get_Quirk;
+   end Get_Quirk_U64;
 
-   overriding function Set_Quirk
+   overriding function Set_Quirk_U64
      (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
    is
       M_Key : Wuffs.U32 := A_Key;
@@ -389,7 +414,30 @@ package body Wuffs.Std.Json is
          end if;
       end if;
       return Wuffs.Base.Error_Unsupported_Option;
-   end Set_Quirk;
+   end Set_Quirk_U64;
+
+   overriding function Set_Quirk_Bytes
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status
+   is
+      pragma Unreferenced (A_Key);
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
+         return
+           (if Self.Magic = Wuffs.Runtime.Magic_Disabled
+            then Wuffs.Base.Error_Disabled_By_Previous_Error
+            else Wuffs.Base.Error_Initialize_Not_Called);
+      end if;
+      if not Wuffs.Runtime.Valid_Bounds (A_Value)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Value,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
+      then
+         Self.Magic := Wuffs.Runtime.Magic_Disabled;
+         return Wuffs.Base.Error_Bad_Argument;
+      end if;
+      return Wuffs.Base.Error_Unsupported_Option;
+   end Set_Quirk_Bytes;
 
    overriding function Workbuf_Len (Self : Decoder) return Wuffs.Base.Ranges.Range_II_U64 is
    begin
@@ -450,13 +498,17 @@ package body Wuffs.Std.Json is
             then Wuffs.Base.Error_Disabled_By_Previous_Error
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
-      if Wuffs.Runtime.Shares_Storage (A => A_Dst,
-                                       Address => Self'Address,
-                                       Size_In_Bits => Self'Size)
+      if not Wuffs.Runtime.Valid_Bounds (A_Dst)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Dst,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Src)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Src,
                       Address => Self'Address,
                       Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Workbuf)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Workbuf,
                       Address => Self'Address,
@@ -476,11 +528,11 @@ package body Wuffs.Std.Json is
       Self.G_Active_Coroutine := 0;
       G_TW_Dst := Wuffs.Base.Tokens.To_Writer (M => A_Dst_Meta, Data_Length => A_Dst'Length);
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_4_Decode_Tokens;
+      G_Susp := Self.G_P_7_Decode_Tokens;
       if G_Susp /= 0 then
-         V_Depth := Self.G_S_4_Decode_Tokens_Depth;
-         V_Expect := Self.G_S_4_Decode_Tokens_Expect;
-         V_Expect_After_Value := Self.G_S_4_Decode_Tokens_Expect_After_Value;
+         V_Depth := Self.G_S_7_Decode_Tokens_Depth;
+         V_Expect := Self.G_S_7_Decode_Tokens_Expect;
+         V_Expect_After_Value := Self.G_S_7_Decode_Tokens_Expect_After_Value;
       end if;
       case G_Susp is
          when 0 =>
@@ -1890,14 +1942,14 @@ package body Wuffs.Std.Json is
       <<G_Fi_95>>
       Self.F_End_Of_Data := True;
       <<G_Ok>>
-      Self.G_P_4_Decode_Tokens := 0;
+      Self.G_P_7_Decode_Tokens := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_4_Decode_Tokens := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_7_Decode_Tokens := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       Self.G_Active_Coroutine := (if Wuffs.Is_Suspension (G_Status) then 1 else 0);
-      Self.G_S_4_Decode_Tokens_Depth := V_Depth;
-      Self.G_S_4_Decode_Tokens_Expect := V_Expect;
-      Self.G_S_4_Decode_Tokens_Expect_After_Value := V_Expect_After_Value;
+      Self.G_S_7_Decode_Tokens_Depth := V_Depth;
+      Self.G_S_7_Decode_Tokens_Expect := V_Expect;
+      Self.G_S_7_Decode_Tokens_Expect_After_Value := V_Expect_After_Value;
       <<G_Exit>>
       Wuffs.Base.Tokens.Save (A_Dst_Meta, G_TW_Dst);
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
@@ -2107,7 +2159,7 @@ package body Wuffs.Std.Json is
    begin
       G_TW_Dst := Wuffs.Base.Tokens.To_Writer (M => A_Dst_Meta, Data_Length => A_Dst'Length);
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_7_Decode_Leading;
+      G_Susp := Self.G_P_10_Decode_Leading;
       case G_Susp is
          when 0 =>
             null;
@@ -2198,10 +2250,10 @@ package body Wuffs.Std.Json is
       <<G_Continue_1>>
       goto G_Head_1;
       <<G_Done_2>>
-      Self.G_P_7_Decode_Leading := 0;
+      Self.G_P_10_Decode_Leading := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_7_Decode_Leading := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_10_Decode_Leading := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       <<G_Exit>>
       Wuffs.Base.Tokens.Save (A_Dst_Meta, G_TW_Dst);
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
@@ -2226,7 +2278,7 @@ package body Wuffs.Std.Json is
    begin
       G_TW_Dst := Wuffs.Base.Tokens.To_Writer (M => A_Dst_Meta, Data_Length => A_Dst'Length);
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_8_Decode_Comment;
+      G_Susp := Self.G_P_11_Decode_Comment;
       case G_Susp is
          when 0 =>
             null;
@@ -2478,10 +2530,10 @@ package body Wuffs.Std.Json is
       <<G_Else_17>>
       null;
       <<G_Ok>>
-      Self.G_P_8_Decode_Comment := 0;
+      Self.G_P_11_Decode_Comment := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_8_Decode_Comment := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_11_Decode_Comment := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       <<G_Exit>>
       Wuffs.Base.Tokens.Save (A_Dst_Meta, G_TW_Dst);
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
@@ -2505,7 +2557,7 @@ package body Wuffs.Std.Json is
    begin
       G_TW_Dst := Wuffs.Base.Tokens.To_Writer (M => A_Dst_Meta, Data_Length => A_Dst'Length);
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_9_Decode_Inf_Nan;
+      G_Susp := Self.G_P_12_Decode_Inf_Nan;
       case G_Susp is
          when 0 =>
             null;
@@ -2697,10 +2749,10 @@ package body Wuffs.Std.Json is
       <<G_Continue_1>>
       goto G_Head_1;
       <<G_Ok>>
-      Self.G_P_9_Decode_Inf_Nan := 0;
+      Self.G_P_12_Decode_Inf_Nan := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_9_Decode_Inf_Nan := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_12_Decode_Inf_Nan := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       <<G_Exit>>
       Wuffs.Base.Tokens.Save (A_Dst_Meta, G_TW_Dst);
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
@@ -2724,7 +2776,7 @@ package body Wuffs.Std.Json is
    begin
       G_TW_Dst := Wuffs.Base.Tokens.To_Writer (M => A_Dst_Meta, Data_Length => A_Dst'Length);
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_10_Decode_Trailer;
+      G_Susp := Self.G_P_13_Decode_Trailer;
       case G_Susp is
          when 0 =>
             null;
@@ -2839,10 +2891,10 @@ package body Wuffs.Std.Json is
       <<G_Done_2>>
       null;
       <<G_Ok>>
-      Self.G_P_10_Decode_Trailer := 0;
+      Self.G_P_13_Decode_Trailer := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_10_Decode_Trailer := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_13_Decode_Trailer := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       <<G_Exit>>
       Wuffs.Base.Tokens.Save (A_Dst_Meta, G_TW_Dst);
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);

@@ -223,35 +223,35 @@ package body Wuffs.Std.Deflate is
       for G_I0 in Self.F_Code_Lengths'Range loop
          Self.F_Code_Lengths (G_I0) := 0;
       end loop;
-      Self.G_P_6_Transform_Io := 0;
-      Self.G_P_7_Do_Transform_Io := 0;
-      Self.G_P_8_Decode_Blocks := 0;
-      Self.G_S_8_Decode_Blocks_Final := 0;
-      Self.G_Scratch_9_Decode_Uncompressed := 0;
-      Self.G_P_9_Decode_Uncompressed := 0;
-      Self.G_S_9_Decode_Uncompressed_Length := 0;
-      Self.G_P_11_Init_Dynamic_Huffman := 0;
-      Self.G_S_11_Init_Dynamic_Huffman_Bits := 0;
-      Self.G_S_11_Init_Dynamic_Huffman_N_Bits := 0;
-      Self.G_S_11_Init_Dynamic_Huffman_N_Lit := 0;
-      Self.G_S_11_Init_Dynamic_Huffman_N_Dist := 0;
-      Self.G_S_11_Init_Dynamic_Huffman_N_Clen := 0;
-      Self.G_S_11_Init_Dynamic_Huffman_I := 0;
-      Self.G_S_11_Init_Dynamic_Huffman_Mask := 0;
-      Self.G_S_11_Init_Dynamic_Huffman_N_Extra_Bits := 0;
-      Self.G_S_11_Init_Dynamic_Huffman_Rep_Symbol := 0;
-      Self.G_S_11_Init_Dynamic_Huffman_Rep_Count := 0;
-      Self.G_P_15_Decode_Huffman_Slow := 0;
-      Self.G_Scratch_15_Decode_Huffman_Slow := 0;
-      Self.G_S_15_Decode_Huffman_Slow_Bits := 0;
-      Self.G_S_15_Decode_Huffman_Slow_N_Bits := 0;
-      Self.G_S_15_Decode_Huffman_Slow_Table_Entry_N_Bits := 0;
-      Self.G_S_15_Decode_Huffman_Slow_Lmask := 0;
-      Self.G_S_15_Decode_Huffman_Slow_Dmask := 0;
-      Self.G_S_15_Decode_Huffman_Slow_Redir_Top := 0;
-      Self.G_S_15_Decode_Huffman_Slow_Redir_Mask := 0;
-      Self.G_S_15_Decode_Huffman_Slow_Length := 0;
-      Self.G_S_15_Decode_Huffman_Slow_Dist_Minus_1 := 0;
+      Self.G_P_9_Transform_Io := 0;
+      Self.G_P_10_Do_Transform_Io := 0;
+      Self.G_P_11_Decode_Blocks := 0;
+      Self.G_S_11_Decode_Blocks_Final := 0;
+      Self.G_Scratch_12_Decode_Uncompressed := 0;
+      Self.G_P_12_Decode_Uncompressed := 0;
+      Self.G_S_12_Decode_Uncompressed_Length := 0;
+      Self.G_P_14_Init_Dynamic_Huffman := 0;
+      Self.G_S_14_Init_Dynamic_Huffman_Bits := 0;
+      Self.G_S_14_Init_Dynamic_Huffman_N_Bits := 0;
+      Self.G_S_14_Init_Dynamic_Huffman_N_Lit := 0;
+      Self.G_S_14_Init_Dynamic_Huffman_N_Dist := 0;
+      Self.G_S_14_Init_Dynamic_Huffman_N_Clen := 0;
+      Self.G_S_14_Init_Dynamic_Huffman_I := 0;
+      Self.G_S_14_Init_Dynamic_Huffman_Mask := 0;
+      Self.G_S_14_Init_Dynamic_Huffman_N_Extra_Bits := 0;
+      Self.G_S_14_Init_Dynamic_Huffman_Rep_Symbol := 0;
+      Self.G_S_14_Init_Dynamic_Huffman_Rep_Count := 0;
+      Self.G_P_18_Decode_Huffman_Slow := 0;
+      Self.G_Scratch_18_Decode_Huffman_Slow := 0;
+      Self.G_S_18_Decode_Huffman_Slow_Bits := 0;
+      Self.G_S_18_Decode_Huffman_Slow_N_Bits := 0;
+      Self.G_S_18_Decode_Huffman_Slow_Table_Entry_N_Bits := 0;
+      Self.G_S_18_Decode_Huffman_Slow_Lmask := 0;
+      Self.G_S_18_Decode_Huffman_Slow_Dmask := 0;
+      Self.G_S_18_Decode_Huffman_Slow_Redir_Top := 0;
+      Self.G_S_18_Decode_Huffman_Slow_Redir_Mask := 0;
+      Self.G_S_18_Decode_Huffman_Slow_Length := 0;
+      Self.G_S_18_Decode_Huffman_Slow_Dist_Minus_1 := 0;
       Self.Magic := Wuffs.Runtime.Magic_Initialized;
    end Initialize;
 
@@ -343,9 +343,11 @@ package body Wuffs.Std.Deflate is
       if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
          return;
       end if;
-      if Wuffs.Runtime.Shares_Storage (A => A_Hist,
-                                       Address => Self'Address,
-                                       Size_In_Bits => Self'Size)
+      if not Wuffs.Runtime.Valid_Bounds (A_Hist)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Hist,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
       then
          Self.Magic := Wuffs.Runtime.Magic_Disabled;
          return;
@@ -391,6 +393,31 @@ package body Wuffs.Std.Deflate is
    end Add_History;
 
    overriding function Get_Quirk (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64 is
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized
+           and then Self.Magic /= Wuffs.Runtime.Magic_Disabled
+      then
+         return 0;
+      end if;
+      return Get_Quirk_U64 (Self, A_Key);
+   end Get_Quirk;
+
+   overriding function Set_Quirk
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
+   is
+      V_Status : Wuffs.Status := Wuffs.Ok_Status;
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
+         return
+           (if Self.Magic = Wuffs.Runtime.Magic_Disabled
+            then Wuffs.Base.Error_Disabled_By_Previous_Error
+            else Wuffs.Base.Error_Initialize_Not_Called);
+      end if;
+      V_Status := Set_Quirk_U64 (Self, A_Key => A_Key, A_Value => A_Value);
+      return Wuffs.Base.Ensure_Not_A_Suspension (V_Status);
+   end Set_Quirk;
+
+   overriding function Get_Quirk_U64 (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64 is
       pragma Unreferenced (A_Key);
    begin
       if Self.Magic /= Wuffs.Runtime.Magic_Initialized
@@ -399,9 +426,9 @@ package body Wuffs.Std.Deflate is
          return 0;
       end if;
       return 0;
-   end Get_Quirk;
+   end Get_Quirk_U64;
 
-   overriding function Set_Quirk
+   overriding function Set_Quirk_U64
      (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
    is
       pragma Unmodified (Self);
@@ -415,7 +442,30 @@ package body Wuffs.Std.Deflate is
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
       return Wuffs.Base.Error_Unsupported_Option;
-   end Set_Quirk;
+   end Set_Quirk_U64;
+
+   overriding function Set_Quirk_Bytes
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status
+   is
+      pragma Unreferenced (A_Key);
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
+         return
+           (if Self.Magic = Wuffs.Runtime.Magic_Disabled
+            then Wuffs.Base.Error_Disabled_By_Previous_Error
+            else Wuffs.Base.Error_Initialize_Not_Called);
+      end if;
+      if not Wuffs.Runtime.Valid_Bounds (A_Value)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Value,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
+      then
+         Self.Magic := Wuffs.Runtime.Magic_Disabled;
+         return Wuffs.Base.Error_Bad_Argument;
+      end if;
+      return Wuffs.Base.Error_Unsupported_Option;
+   end Set_Quirk_Bytes;
 
    overriding function Dst_History_Retain_Length
      (Self : Decoder) return Wuffs.Base.Ints.Optional_U63
@@ -460,13 +510,17 @@ package body Wuffs.Std.Deflate is
             then Wuffs.Base.Error_Disabled_By_Previous_Error
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
-      if Wuffs.Runtime.Shares_Storage (A => A_Dst,
-                                       Address => Self'Address,
-                                       Size_In_Bits => Self'Size)
+      if not Wuffs.Runtime.Valid_Bounds (A_Dst)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Dst,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Src)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Src,
                       Address => Self'Address,
                       Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Workbuf)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Workbuf,
                       Address => Self'Address,
@@ -482,7 +536,7 @@ package body Wuffs.Std.Deflate is
          return Wuffs.Base.Error_Interleaved_Coroutine_Calls;
       end if;
       Self.G_Active_Coroutine := 0;
-      G_Susp := Self.G_P_6_Transform_Io;
+      G_Susp := Self.G_P_9_Transform_Io;
       case G_Susp is
          when 0 =>
             null;
@@ -514,10 +568,10 @@ package body Wuffs.Std.Deflate is
       <<G_Resume_1>>
       goto G_Head_1;
       <<G_Ok>>
-      Self.G_P_6_Transform_Io := 0;
+      Self.G_P_9_Transform_Io := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_6_Transform_Io := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_9_Transform_Io := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       Self.G_Active_Coroutine := (if Wuffs.Is_Suspension (G_Status) then 1 else 0);
       <<G_Exit>>
       if Wuffs.Is_Error (G_Status) then
@@ -544,7 +598,7 @@ package body Wuffs.Std.Deflate is
       G_Susp : Wuffs.U32;
    begin
       G_W_Dst := Wuffs.Base.IO.To_Writer (M => A_Dst_Meta, Data_Length => A_Dst'Length);
-      G_Susp := Self.G_P_7_Do_Transform_Io;
+      G_Susp := Self.G_P_10_Do_Transform_Io;
       case G_Susp is
          when 0 =>
             null;
@@ -599,10 +653,10 @@ package body Wuffs.Std.Deflate is
       <<G_Resume_1>>
       goto G_Head_1;
       <<G_Ok>>
-      Self.G_P_7_Do_Transform_Io := 0;
+      Self.G_P_10_Do_Transform_Io := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_7_Do_Transform_Io := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_10_Do_Transform_Io := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Dst_Meta, G_W_Dst);
       return G_Status;
@@ -626,9 +680,9 @@ package body Wuffs.Std.Deflate is
       G_Susp : Wuffs.U32;
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_8_Decode_Blocks;
+      G_Susp := Self.G_P_11_Decode_Blocks;
       if G_Susp /= 0 then
-         V_Final := Self.G_S_8_Decode_Blocks_Final;
+         V_Final := Self.G_S_11_Decode_Blocks_Final;
       end if;
       case G_Susp is
          when 0 =>
@@ -772,11 +826,11 @@ package body Wuffs.Std.Deflate is
       <<G_Done_2>>
       null;
       <<G_Ok>>
-      Self.G_P_8_Decode_Blocks := 0;
+      Self.G_P_11_Decode_Blocks := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_8_Decode_Blocks := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
-      Self.G_S_8_Decode_Blocks_Final := V_Final;
+      Self.G_P_11_Decode_Blocks := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_S_11_Decode_Blocks_Final := V_Final;
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -805,9 +859,9 @@ package body Wuffs.Std.Deflate is
    begin
       G_W_Dst := Wuffs.Base.IO.To_Writer (M => A_Dst_Meta, Data_Length => A_Dst'Length);
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_9_Decode_Uncompressed;
+      G_Susp := Self.G_P_12_Decode_Uncompressed;
       if G_Susp /= 0 then
-         V_Length := Self.G_S_9_Decode_Uncompressed_Length;
+         V_Length := Self.G_S_12_Decode_Uncompressed_Length;
       end if;
       case G_Susp is
          when 0 =>
@@ -836,7 +890,7 @@ package body Wuffs.Std.Deflate is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_1;
       <<G_Else_2>>
-      Self.G_Scratch_9_Decode_Uncompressed := 0;
+      Self.G_Scratch_12_Decode_Uncompressed := 0;
       G_Susp := 1;
       <<G_Resume_1>>
       loop
@@ -847,7 +901,7 @@ package body Wuffs.Std.Deflate is
          G_T5 := G_R_Src;
          Wuffs.Base.IO.Read_Step_LE (Data => A_Src,
                                      R => G_T5,
-                                     Scratch => Self.G_Scratch_9_Decode_Uncompressed,
+                                     Scratch => Self.G_Scratch_12_Decode_Uncompressed,
                                      Last_Shift => 24,
                                      Done => G_T2,
                                      Value => G_T3);
@@ -900,11 +954,11 @@ package body Wuffs.Std.Deflate is
       <<G_Fi_5>>
       goto G_Head_3;
       <<G_Ok>>
-      Self.G_P_9_Decode_Uncompressed := 0;
+      Self.G_P_12_Decode_Uncompressed := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_9_Decode_Uncompressed := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
-      Self.G_S_9_Decode_Uncompressed_Length := V_Length;
+      Self.G_P_12_Decode_Uncompressed := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_S_12_Decode_Uncompressed_Length := V_Length;
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Dst_Meta, G_W_Dst);
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
@@ -980,18 +1034,18 @@ package body Wuffs.Std.Deflate is
       G_T4 : Wuffs.U8;
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_11_Init_Dynamic_Huffman;
+      G_Susp := Self.G_P_14_Init_Dynamic_Huffman;
       if G_Susp /= 0 then
-         V_Bits := Self.G_S_11_Init_Dynamic_Huffman_Bits;
-         V_N_Bits := Self.G_S_11_Init_Dynamic_Huffman_N_Bits;
-         V_N_Lit := Self.G_S_11_Init_Dynamic_Huffman_N_Lit;
-         V_N_Dist := Self.G_S_11_Init_Dynamic_Huffman_N_Dist;
-         V_N_Clen := Self.G_S_11_Init_Dynamic_Huffman_N_Clen;
-         V_I := Self.G_S_11_Init_Dynamic_Huffman_I;
-         V_Mask := Self.G_S_11_Init_Dynamic_Huffman_Mask;
-         V_N_Extra_Bits := Self.G_S_11_Init_Dynamic_Huffman_N_Extra_Bits;
-         V_Rep_Symbol := Self.G_S_11_Init_Dynamic_Huffman_Rep_Symbol;
-         V_Rep_Count := Self.G_S_11_Init_Dynamic_Huffman_Rep_Count;
+         V_Bits := Self.G_S_14_Init_Dynamic_Huffman_Bits;
+         V_N_Bits := Self.G_S_14_Init_Dynamic_Huffman_N_Bits;
+         V_N_Lit := Self.G_S_14_Init_Dynamic_Huffman_N_Lit;
+         V_N_Dist := Self.G_S_14_Init_Dynamic_Huffman_N_Dist;
+         V_N_Clen := Self.G_S_14_Init_Dynamic_Huffman_N_Clen;
+         V_I := Self.G_S_14_Init_Dynamic_Huffman_I;
+         V_Mask := Self.G_S_14_Init_Dynamic_Huffman_Mask;
+         V_N_Extra_Bits := Self.G_S_14_Init_Dynamic_Huffman_N_Extra_Bits;
+         V_Rep_Symbol := Self.G_S_14_Init_Dynamic_Huffman_Rep_Symbol;
+         V_Rep_Count := Self.G_S_14_Init_Dynamic_Huffman_Rep_Count;
       end if;
       case G_Susp is
          when 0 =>
@@ -1248,20 +1302,20 @@ package body Wuffs.Std.Deflate is
       end if;
       Self.F_Bits := V_Bits;
       Self.F_N_Bits := V_N_Bits;
-      Self.G_P_11_Init_Dynamic_Huffman := 0;
+      Self.G_P_14_Init_Dynamic_Huffman := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_11_Init_Dynamic_Huffman := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
-      Self.G_S_11_Init_Dynamic_Huffman_Bits := V_Bits;
-      Self.G_S_11_Init_Dynamic_Huffman_N_Bits := V_N_Bits;
-      Self.G_S_11_Init_Dynamic_Huffman_N_Lit := V_N_Lit;
-      Self.G_S_11_Init_Dynamic_Huffman_N_Dist := V_N_Dist;
-      Self.G_S_11_Init_Dynamic_Huffman_N_Clen := V_N_Clen;
-      Self.G_S_11_Init_Dynamic_Huffman_I := V_I;
-      Self.G_S_11_Init_Dynamic_Huffman_Mask := V_Mask;
-      Self.G_S_11_Init_Dynamic_Huffman_N_Extra_Bits := V_N_Extra_Bits;
-      Self.G_S_11_Init_Dynamic_Huffman_Rep_Symbol := V_Rep_Symbol;
-      Self.G_S_11_Init_Dynamic_Huffman_Rep_Count := V_Rep_Count;
+      Self.G_P_14_Init_Dynamic_Huffman := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_S_14_Init_Dynamic_Huffman_Bits := V_Bits;
+      Self.G_S_14_Init_Dynamic_Huffman_N_Bits := V_N_Bits;
+      Self.G_S_14_Init_Dynamic_Huffman_N_Lit := V_N_Lit;
+      Self.G_S_14_Init_Dynamic_Huffman_N_Dist := V_N_Dist;
+      Self.G_S_14_Init_Dynamic_Huffman_N_Clen := V_N_Clen;
+      Self.G_S_14_Init_Dynamic_Huffman_I := V_I;
+      Self.G_S_14_Init_Dynamic_Huffman_Mask := V_Mask;
+      Self.G_S_14_Init_Dynamic_Huffman_N_Extra_Bits := V_N_Extra_Bits;
+      Self.G_S_14_Init_Dynamic_Huffman_Rep_Symbol := V_Rep_Symbol;
+      Self.G_S_14_Init_Dynamic_Huffman_Rep_Count := V_Rep_Count;
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -2408,17 +2462,17 @@ package body Wuffs.Std.Deflate is
    begin
       G_W_Dst := Wuffs.Base.IO.To_Writer (M => A_Dst_Meta, Data_Length => A_Dst'Length);
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_15_Decode_Huffman_Slow;
+      G_Susp := Self.G_P_18_Decode_Huffman_Slow;
       if G_Susp /= 0 then
-         V_Bits := Self.G_S_15_Decode_Huffman_Slow_Bits;
-         V_N_Bits := Self.G_S_15_Decode_Huffman_Slow_N_Bits;
-         V_Table_Entry_N_Bits := Self.G_S_15_Decode_Huffman_Slow_Table_Entry_N_Bits;
-         V_Lmask := Self.G_S_15_Decode_Huffman_Slow_Lmask;
-         V_Dmask := Self.G_S_15_Decode_Huffman_Slow_Dmask;
-         V_Redir_Top := Self.G_S_15_Decode_Huffman_Slow_Redir_Top;
-         V_Redir_Mask := Self.G_S_15_Decode_Huffman_Slow_Redir_Mask;
-         V_Length := Self.G_S_15_Decode_Huffman_Slow_Length;
-         V_Dist_Minus_1 := Self.G_S_15_Decode_Huffman_Slow_Dist_Minus_1;
+         V_Bits := Self.G_S_18_Decode_Huffman_Slow_Bits;
+         V_N_Bits := Self.G_S_18_Decode_Huffman_Slow_N_Bits;
+         V_Table_Entry_N_Bits := Self.G_S_18_Decode_Huffman_Slow_Table_Entry_N_Bits;
+         V_Lmask := Self.G_S_18_Decode_Huffman_Slow_Lmask;
+         V_Dmask := Self.G_S_18_Decode_Huffman_Slow_Dmask;
+         V_Redir_Top := Self.G_S_18_Decode_Huffman_Slow_Redir_Top;
+         V_Redir_Mask := Self.G_S_18_Decode_Huffman_Slow_Redir_Mask;
+         V_Length := Self.G_S_18_Decode_Huffman_Slow_Length;
+         V_Dist_Minus_1 := Self.G_S_18_Decode_Huffman_Slow_Dist_Minus_1;
       end if;
       case G_Susp is
          when 0 =>
@@ -2457,7 +2511,7 @@ package body Wuffs.Std.Deflate is
       V_Lmask := Interfaces.Shift_Left (Wuffs.U32'(1), Natural (Self.F_N_Huffs_Bits (0))) - 1;
       V_Dmask := Interfaces.Shift_Left (Wuffs.U32'(1), Natural (Self.F_N_Huffs_Bits (1))) - 1;
       <<G_Head_1>>
-      if Self.G_P_15_Decode_Huffman_Slow /= 0 then
+      if Self.G_P_18_Decode_Huffman_Slow /= 0 then
          goto G_Done_2;
       end if;
       <<G_Head_3>>
@@ -2486,7 +2540,7 @@ package body Wuffs.Std.Deflate is
       if Interfaces.Shift_Right (V_Table_Entry, 31) = 0 then
          goto G_Else_6;
       end if;
-      Self.G_Scratch_15_Decode_Huffman_Slow :=
+      Self.G_Scratch_18_Decode_Huffman_Slow :=
         Wuffs.U64 (Wuffs.U8 (Interfaces.Shift_Right (V_Table_Entry, 8) and 16#FF#));
       G_Susp := 2;
       <<G_Resume_2>>
@@ -2497,7 +2551,7 @@ package body Wuffs.Std.Deflate is
       Wuffs.Base.IO.Write_U8_Fast (Data => A_Dst,
                                    W => G_W_Dst,
                                    V => Wuffs.U8
-                                          (Self.G_Scratch_15_Decode_Huffman_Slow and 16#FF#));
+                                          (Self.G_Scratch_18_Decode_Huffman_Slow and 16#FF#));
       goto G_Continue_1_Loop;
       <<G_Else_6>>
       if Interfaces.Shift_Right (V_Table_Entry, 30) = 0 then
@@ -2547,7 +2601,7 @@ package body Wuffs.Std.Deflate is
       if Interfaces.Shift_Right (V_Table_Entry, 31) = 0 then
          goto G_Else_13;
       end if;
-      Self.G_Scratch_15_Decode_Huffman_Slow :=
+      Self.G_Scratch_18_Decode_Huffman_Slow :=
         Wuffs.U64 (Wuffs.U8 (Interfaces.Shift_Right (V_Table_Entry, 8) and 16#FF#));
       G_Susp := 4;
       <<G_Resume_4>>
@@ -2558,7 +2612,7 @@ package body Wuffs.Std.Deflate is
       Wuffs.Base.IO.Write_U8_Fast (Data => A_Dst,
                                    W => G_W_Dst,
                                    V => Wuffs.U8
-                                          (Self.G_Scratch_15_Decode_Huffman_Slow and 16#FF#));
+                                          (Self.G_Scratch_18_Decode_Huffman_Slow and 16#FF#));
       goto G_Continue_1_Loop;
       <<G_Else_13>>
       if Interfaces.Shift_Right (V_Table_Entry, 30) = 0 then
@@ -2839,19 +2893,19 @@ package body Wuffs.Std.Deflate is
          G_Status := Error_Internal_Error_Inconsistent_N_Bits;
          goto G_Exit;
       end if;
-      Self.G_P_15_Decode_Huffman_Slow := 0;
+      Self.G_P_18_Decode_Huffman_Slow := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_15_Decode_Huffman_Slow := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
-      Self.G_S_15_Decode_Huffman_Slow_Bits := V_Bits;
-      Self.G_S_15_Decode_Huffman_Slow_N_Bits := V_N_Bits;
-      Self.G_S_15_Decode_Huffman_Slow_Table_Entry_N_Bits := V_Table_Entry_N_Bits;
-      Self.G_S_15_Decode_Huffman_Slow_Lmask := V_Lmask;
-      Self.G_S_15_Decode_Huffman_Slow_Dmask := V_Dmask;
-      Self.G_S_15_Decode_Huffman_Slow_Redir_Top := V_Redir_Top;
-      Self.G_S_15_Decode_Huffman_Slow_Redir_Mask := V_Redir_Mask;
-      Self.G_S_15_Decode_Huffman_Slow_Length := V_Length;
-      Self.G_S_15_Decode_Huffman_Slow_Dist_Minus_1 := V_Dist_Minus_1;
+      Self.G_P_18_Decode_Huffman_Slow := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_S_18_Decode_Huffman_Slow_Bits := V_Bits;
+      Self.G_S_18_Decode_Huffman_Slow_N_Bits := V_N_Bits;
+      Self.G_S_18_Decode_Huffman_Slow_Table_Entry_N_Bits := V_Table_Entry_N_Bits;
+      Self.G_S_18_Decode_Huffman_Slow_Lmask := V_Lmask;
+      Self.G_S_18_Decode_Huffman_Slow_Dmask := V_Dmask;
+      Self.G_S_18_Decode_Huffman_Slow_Redir_Top := V_Redir_Top;
+      Self.G_S_18_Decode_Huffman_Slow_Redir_Mask := V_Redir_Mask;
+      Self.G_S_18_Decode_Huffman_Slow_Length := V_Length;
+      Self.G_S_18_Decode_Huffman_Slow_Dist_Minus_1 := V_Dist_Minus_1;
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Dst_Meta, G_W_Dst);
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);

@@ -49,6 +49,17 @@ package Wuffs.Std.Netpbm with Preelaborate is
    overriding function Set_Quirk
      (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
 
+   --  Wuffs: func decoder.get_quirk_u64
+   overriding function Get_Quirk_U64 (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64;
+
+   --  Wuffs: func decoder.set_quirk_u64
+   overriding function Set_Quirk_U64
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
+
+   --  Wuffs: func decoder.set_quirk_bytes
+   overriding function Set_Quirk_Bytes
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status;
+
    --  Wuffs: func decoder.decode_image_config
    overriding function Decode_Image_Config
      (Self : in out Decoder;
@@ -145,12 +156,12 @@ private
       F_Dst_Y : Wuffs.U32 := 0;
       F_Swizzler : Wuffs.Base.Pixel_Swizzler.Swizzler;
       F_Buffer : Wuffs.Bytes (0 .. 7);
-      G_P_3_Decode_Image_Config : Wuffs.U32 := 0;
-      G_P_4_Do_Decode_Image_Config : Wuffs.U32 := 0;
-      G_P_5_Decode_Frame_Config : Wuffs.U32 := 0;
-      G_P_6_Do_Decode_Frame_Config : Wuffs.U32 := 0;
-      G_P_7_Decode_Frame : Wuffs.U32 := 0;
-      G_P_8_Do_Decode_Frame : Wuffs.U32 := 0;
+      G_P_6_Decode_Image_Config : Wuffs.U32 := 0;
+      G_P_7_Do_Decode_Image_Config : Wuffs.U32 := 0;
+      G_P_8_Decode_Frame_Config : Wuffs.U32 := 0;
+      G_P_9_Do_Decode_Frame_Config : Wuffs.U32 := 0;
+      G_P_10_Decode_Frame : Wuffs.U32 := 0;
+      G_P_11_Do_Decode_Frame : Wuffs.U32 := 0;
    end record
    with Put_Image => G_Put_Image;
 

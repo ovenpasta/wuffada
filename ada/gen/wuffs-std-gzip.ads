@@ -58,6 +58,17 @@ package Wuffs.Std.Gzip with Preelaborate is
    overriding function Set_Quirk
      (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
 
+   --  Wuffs: func decoder.get_quirk_u64
+   overriding function Get_Quirk_U64 (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64;
+
+   --  Wuffs: func decoder.set_quirk_u64
+   overriding function Set_Quirk_U64
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
+
+   --  Wuffs: func decoder.set_quirk_bytes
+   overriding function Set_Quirk_Bytes
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status;
+
    --  Wuffs: func decoder.dst_history_retain_length
    overriding function Dst_History_Retain_Length
      (Self : Decoder) return Wuffs.Base.Ints.Optional_U63;
@@ -85,13 +96,13 @@ private
       F_Ignore_Checksum : Boolean := False;
       F_Checksum : Wuffs.Std.Crc32.Ieee_Hasher;
       F_Flate : Wuffs.Std.Deflate.Decoder;
-      G_P_5_Transform_Io : Wuffs.U32 := 0;
-      G_Scratch_6_Do_Transform_Io : Wuffs.U64 := 0;
-      G_P_6_Do_Transform_Io : Wuffs.U32 := 0;
-      G_S_6_Do_Transform_Io_Flags : Wuffs.U8 := 0;
-      G_S_6_Do_Transform_Io_Checksum_Have : Wuffs.U32 := 0;
-      G_S_6_Do_Transform_Io_Decoded_Length_Have : Wuffs.U32 := 0;
-      G_S_6_Do_Transform_Io_Checksum_Want : Wuffs.U32 := 0;
+      G_P_8_Transform_Io : Wuffs.U32 := 0;
+      G_Scratch_9_Do_Transform_Io : Wuffs.U64 := 0;
+      G_P_9_Do_Transform_Io : Wuffs.U32 := 0;
+      G_S_9_Do_Transform_Io_Flags : Wuffs.U8 := 0;
+      G_S_9_Do_Transform_Io_Checksum_Have : Wuffs.U32 := 0;
+      G_S_9_Do_Transform_Io_Decoded_Length_Have : Wuffs.U32 := 0;
+      G_S_9_Do_Transform_Io_Checksum_Want : Wuffs.U32 := 0;
    end record
    with Put_Image => G_Put_Image;
 

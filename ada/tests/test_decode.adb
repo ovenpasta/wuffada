@@ -172,14 +172,14 @@ procedure Test_Decode is
             Wuffs.Std.Lzw.Initialize (DS.Lzw_Decoder);
             if V.Literal_Width /= 8 then
                Test_Support.Check
-                 (DS.Lzw_Decoder.Set_Quirk
+                 (DS.Lzw_Decoder.Set_Quirk_U64
                     (Wuffs.Std.Lzw.QUIRK_LITERAL_WIDTH_PLUS_ONE, V.Literal_Width + 1)
                   = Wuffs.Ok_Status,
-                  "lzw set_quirk");
+                  "lzw set_quirk_u64");
                Test_Support.Check_U64
-                 (DS.Lzw_Decoder.Get_Quirk (Wuffs.Std.Lzw.QUIRK_LITERAL_WIDTH_PLUS_ONE),
+                 (DS.Lzw_Decoder.Get_Quirk_U64 (Wuffs.Std.Lzw.QUIRK_LITERAL_WIDTH_PLUS_ONE),
                   V.Literal_Width + 1,
-                  "lzw get_quirk");
+                  "lzw get_quirk_u64");
             end if;
          when Deflate =>
             Wuffs.Std.Deflate.Initialize (DS.Deflate_Decoder);
@@ -662,9 +662,9 @@ procedure Test_Decode is
          = Wuffs.Base.Ints.Make_Optional_U63 (Has_Value => True, Value => 0),
          "deflate dst_history_retain_length");
       Test_Support.Check
-        (DS.Zlib_Decoder.Set_Quirk (12345, 1) = Wuffs.Base.Error_Unsupported_Option,
-         "zlib set_quirk");
-      Test_Support.Check_U64 (DS.Zlib_Decoder.Get_Quirk (12345), 0, "zlib get_quirk");
+        (DS.Zlib_Decoder.Set_Quirk_U64 (12345, 1) = Wuffs.Base.Error_Unsupported_Option,
+         "zlib set_quirk_u64");
+      Test_Support.Check_U64 (DS.Zlib_Decoder.Get_Quirk_U64 (12345), 0, "zlib get_quirk_u64");
       Test_Support.Check_U32 (DS.Zlib_Decoder.Dictionary_Id, 0, "zlib dictionary_id");
       Wuffs.Std.Zlib.Initialize (DS.Zlib_Decoder);
    end Check_Lifecycle;

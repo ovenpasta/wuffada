@@ -27,6 +27,17 @@ package Wuffs.Std.Crc64 with Preelaborate is
    overriding function Set_Quirk
      (Self : in out Ecma_Hasher; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
 
+   --  Wuffs: func ecma_hasher.get_quirk_u64
+   overriding function Get_Quirk_U64 (Self : Ecma_Hasher; A_Key : Wuffs.U32) return Wuffs.U64;
+
+   --  Wuffs: func ecma_hasher.set_quirk_u64
+   overriding function Set_Quirk_U64
+     (Self : in out Ecma_Hasher; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
+
+   --  Wuffs: func ecma_hasher.set_quirk_bytes
+   overriding function Set_Quirk_Bytes
+     (Self : in out Ecma_Hasher; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status;
+
    --  Wuffs: func ecma_hasher.update
    overriding procedure Update (Self : in out Ecma_Hasher; A_X : Wuffs.Bytes);
 

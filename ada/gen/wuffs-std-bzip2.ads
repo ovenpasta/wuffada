@@ -73,6 +73,17 @@ package Wuffs.Std.Bzip2 with Preelaborate is
    overriding function Set_Quirk
      (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
 
+   --  Wuffs: func decoder.get_quirk_u64
+   overriding function Get_Quirk_U64 (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64;
+
+   --  Wuffs: func decoder.set_quirk_u64
+   overriding function Set_Quirk_U64
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
+
+   --  Wuffs: func decoder.set_quirk_bytes
+   overriding function Set_Quirk_Bytes
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status;
+
    --  Wuffs: func decoder.dst_history_retain_length
    overriding function Dst_History_Retain_Length
      (Self : Decoder) return Wuffs.Base.Ints.Optional_U63;
@@ -171,27 +182,27 @@ private
       F_Huffman_Trees : G_Array_6_Of_Array_257_Of_Array_2_Of_U16;
       F_Huffman_Tables : G_Array_6_Of_Array_256_Of_U16;
       F_Bwt : Wuffs.U32_Array (0 .. 1048575);
-      G_P_5_Transform_Io : Wuffs.U32 := 0;
-      G_P_6_Do_Transform_Io : Wuffs.U32 := 0;
-      G_S_6_Do_Transform_Io_I : Wuffs.U32 := 0;
-      G_S_6_Do_Transform_Io_Tag : Wuffs.U64 := 0;
-      G_S_6_Do_Transform_Io_Final_Checksum_Want : Wuffs.U32 := 0;
-      G_P_7_Prepare_Block : Wuffs.U32 := 0;
-      G_S_7_Prepare_Block_I : Wuffs.U32 := 0;
-      G_S_7_Prepare_Block_Selector : Wuffs.U32 := 0;
-      G_P_8_Read_Code_Lengths : Wuffs.U32 := 0;
-      G_S_8_Read_Code_Lengths_I : Wuffs.U32 := 0;
-      G_S_8_Read_Code_Lengths_Code_Length : Wuffs.U32 := 0;
-      G_P_13_Flush_Slow : Wuffs.U32 := 0;
-      G_Scratch_13_Flush_Slow : Wuffs.U64 := 0;
-      G_S_13_Flush_Slow_Flush_Pointer : G_U32_Range_0_1048575 := 0;
-      G_S_13_Flush_Slow_Flush_Repeat_Count : G_U32_Range_0_255 := 0;
-      G_S_13_Flush_Slow_Flush_Prev : Wuffs.U8 := 0;
-      G_S_13_Flush_Slow_Block_Checksum_Have : Wuffs.U32 := 0;
-      G_S_13_Flush_Slow_Block_Size : Wuffs.U32 := 0;
-      G_S_13_Flush_Slow_Curr : Wuffs.U8 := 0;
-      G_P_15_Decode_Huffman_Slow : Wuffs.U32 := 0;
-      G_S_15_Decode_Huffman_Slow_Node_Index : G_U32_Range_0_256 := 0;
+      G_P_8_Transform_Io : Wuffs.U32 := 0;
+      G_P_9_Do_Transform_Io : Wuffs.U32 := 0;
+      G_S_9_Do_Transform_Io_I : Wuffs.U32 := 0;
+      G_S_9_Do_Transform_Io_Tag : Wuffs.U64 := 0;
+      G_S_9_Do_Transform_Io_Final_Checksum_Want : Wuffs.U32 := 0;
+      G_P_10_Prepare_Block : Wuffs.U32 := 0;
+      G_S_10_Prepare_Block_I : Wuffs.U32 := 0;
+      G_S_10_Prepare_Block_Selector : Wuffs.U32 := 0;
+      G_P_11_Read_Code_Lengths : Wuffs.U32 := 0;
+      G_S_11_Read_Code_Lengths_I : Wuffs.U32 := 0;
+      G_S_11_Read_Code_Lengths_Code_Length : Wuffs.U32 := 0;
+      G_P_16_Flush_Slow : Wuffs.U32 := 0;
+      G_Scratch_16_Flush_Slow : Wuffs.U64 := 0;
+      G_S_16_Flush_Slow_Flush_Pointer : G_U32_Range_0_1048575 := 0;
+      G_S_16_Flush_Slow_Flush_Repeat_Count : G_U32_Range_0_255 := 0;
+      G_S_16_Flush_Slow_Flush_Prev : Wuffs.U8 := 0;
+      G_S_16_Flush_Slow_Block_Checksum_Have : Wuffs.U32 := 0;
+      G_S_16_Flush_Slow_Block_Size : Wuffs.U32 := 0;
+      G_S_16_Flush_Slow_Curr : Wuffs.U8 := 0;
+      G_P_18_Decode_Huffman_Slow : Wuffs.U32 := 0;
+      G_S_18_Decode_Huffman_Slow_Node_Index : G_U32_Range_0_256 := 0;
    end record
    with Put_Image => G_Put_Image;
 

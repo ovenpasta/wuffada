@@ -22,6 +22,17 @@ package Wuffs.Std.Xxhash32 with Preelaborate is
    overriding function Set_Quirk
      (Self : in out Hasher; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
 
+   --  Wuffs: func hasher.get_quirk_u64
+   overriding function Get_Quirk_U64 (Self : Hasher; A_Key : Wuffs.U32) return Wuffs.U64;
+
+   --  Wuffs: func hasher.set_quirk_u64
+   overriding function Set_Quirk_U64
+     (Self : in out Hasher; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
+
+   --  Wuffs: func hasher.set_quirk_bytes
+   overriding function Set_Quirk_Bytes
+     (Self : in out Hasher; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status;
+
    --  Wuffs: func hasher.update
    overriding procedure Update (Self : in out Hasher; A_X : Wuffs.Bytes);
 

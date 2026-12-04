@@ -88,6 +88,17 @@ package Wuffs.Std.Gif with Preelaborate is
    overriding function Set_Quirk
      (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
 
+   --  Wuffs: func decoder.get_quirk_u64
+   overriding function Get_Quirk_U64 (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64;
+
+   --  Wuffs: func decoder.set_quirk_u64
+   overriding function Set_Quirk_U64
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
+
+   --  Wuffs: func decoder.set_quirk_bytes
+   overriding function Set_Quirk_Bytes
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status;
+
    --  Wuffs: func decoder.decode_image_config
    overriding function Decode_Image_Config
      (Self : in out Decoder;
@@ -261,49 +272,49 @@ private
       F_Lzw_Suffixes : G_Array_4096_Of_Array_8_Of_U8;
       F_Lzw_Lm1s : Wuffs.U16_Array (0 .. 4095);
       F_Lzw_Output : Wuffs.Bytes (0 .. 8198);
-      G_P_3_Decode_Image_Config : Wuffs.U32 := 0;
-      G_P_4_Do_Decode_Image_Config : Wuffs.U32 := 0;
-      G_P_6_Tell_Me_More : Wuffs.U32 := 0;
-      G_P_7_Do_Tell_Me_More : Wuffs.U32 := 0;
-      G_P_14_Decode_Frame_Config : Wuffs.U32 := 0;
-      G_P_15_Do_Decode_Frame_Config : Wuffs.U32 := 0;
-      G_S_15_Do_Decode_Frame_Config_Background_Color : Wuffs.U32 := 0;
-      G_Scratch_16_Skip_Frame : Wuffs.U64 := 0;
-      G_P_16_Skip_Frame : Wuffs.U32 := 0;
-      G_P_17_Decode_Frame : Wuffs.U32 := 0;
-      G_P_18_Do_Decode_Frame : Wuffs.U32 := 0;
-      G_P_20_Decode_Up_To_Id_Part1 : Wuffs.U32 := 0;
-      G_Scratch_21_Decode_Header : Wuffs.U64 := 0;
-      G_P_21_Decode_Header : Wuffs.U32 := 0;
-      G_Scratch_22_Decode_Lsd : Wuffs.U64 := 0;
-      G_P_22_Decode_Lsd : Wuffs.U32 := 0;
-      G_S_22_Decode_Lsd_Flags : Wuffs.U8 := 0;
-      G_S_22_Decode_Lsd_Background_Color_Index : Wuffs.U8 := 0;
-      G_S_22_Decode_Lsd_Num_Palette_Entries : G_U32_Range_0_256 := 0;
-      G_S_22_Decode_Lsd_I : Wuffs.U32 := 0;
-      G_P_23_Decode_Extension : Wuffs.U32 := 0;
-      G_Scratch_24_Skip_Blocks : Wuffs.U64 := 0;
-      G_P_24_Skip_Blocks : Wuffs.U32 := 0;
-      G_Scratch_25_Decode_Ae : Wuffs.U64 := 0;
-      G_P_25_Decode_Ae : Wuffs.U32 := 0;
-      G_S_25_Decode_Ae_Block_Size : Wuffs.U8 := 0;
-      G_S_25_Decode_Ae_Is_Animexts : Boolean := False;
-      G_S_25_Decode_Ae_Is_Netscape : Boolean := False;
-      G_S_25_Decode_Ae_Is_Iccp : Boolean := False;
-      G_S_25_Decode_Ae_Is_Xmp : Boolean := False;
-      G_Scratch_26_Decode_Gc : Wuffs.U64 := 0;
-      G_P_26_Decode_Gc : Wuffs.U32 := 0;
-      G_Scratch_27_Decode_Id_Part0 : Wuffs.U64 := 0;
-      G_P_27_Decode_Id_Part0 : Wuffs.U32 := 0;
-      G_Scratch_28_Decode_Id_Part1 : Wuffs.U64 := 0;
-      G_P_28_Decode_Id_Part1 : Wuffs.U32 := 0;
-      G_S_28_Decode_Id_Part1_Which_Palette : G_U8_Range_0_1 := 0;
-      G_S_28_Decode_Id_Part1_Num_Palette_Entries : G_U32_Range_0_256 := 0;
-      G_S_28_Decode_Id_Part1_I : Wuffs.U32 := 0;
-      G_Scratch_29_Decode_Id_Part2 : Wuffs.U64 := 0;
-      G_P_29_Decode_Id_Part2 : Wuffs.U32 := 0;
-      G_S_29_Decode_Id_Part2_Block_Size : G_U64_Range_0_255 := 0;
-      G_S_29_Decode_Id_Part2_Need_Block_Size : Boolean := False;
+      G_P_6_Decode_Image_Config : Wuffs.U32 := 0;
+      G_P_7_Do_Decode_Image_Config : Wuffs.U32 := 0;
+      G_P_9_Tell_Me_More : Wuffs.U32 := 0;
+      G_P_10_Do_Tell_Me_More : Wuffs.U32 := 0;
+      G_P_17_Decode_Frame_Config : Wuffs.U32 := 0;
+      G_P_18_Do_Decode_Frame_Config : Wuffs.U32 := 0;
+      G_S_18_Do_Decode_Frame_Config_Background_Color : Wuffs.U32 := 0;
+      G_Scratch_19_Skip_Frame : Wuffs.U64 := 0;
+      G_P_19_Skip_Frame : Wuffs.U32 := 0;
+      G_P_20_Decode_Frame : Wuffs.U32 := 0;
+      G_P_21_Do_Decode_Frame : Wuffs.U32 := 0;
+      G_P_23_Decode_Up_To_Id_Part1 : Wuffs.U32 := 0;
+      G_Scratch_24_Decode_Header : Wuffs.U64 := 0;
+      G_P_24_Decode_Header : Wuffs.U32 := 0;
+      G_Scratch_25_Decode_Lsd : Wuffs.U64 := 0;
+      G_P_25_Decode_Lsd : Wuffs.U32 := 0;
+      G_S_25_Decode_Lsd_Flags : Wuffs.U8 := 0;
+      G_S_25_Decode_Lsd_Background_Color_Index : Wuffs.U8 := 0;
+      G_S_25_Decode_Lsd_Num_Palette_Entries : G_U32_Range_0_256 := 0;
+      G_S_25_Decode_Lsd_I : Wuffs.U32 := 0;
+      G_P_26_Decode_Extension : Wuffs.U32 := 0;
+      G_Scratch_27_Skip_Blocks : Wuffs.U64 := 0;
+      G_P_27_Skip_Blocks : Wuffs.U32 := 0;
+      G_Scratch_28_Decode_Ae : Wuffs.U64 := 0;
+      G_P_28_Decode_Ae : Wuffs.U32 := 0;
+      G_S_28_Decode_Ae_Block_Size : Wuffs.U8 := 0;
+      G_S_28_Decode_Ae_Is_Animexts : Boolean := False;
+      G_S_28_Decode_Ae_Is_Netscape : Boolean := False;
+      G_S_28_Decode_Ae_Is_Iccp : Boolean := False;
+      G_S_28_Decode_Ae_Is_Xmp : Boolean := False;
+      G_Scratch_29_Decode_Gc : Wuffs.U64 := 0;
+      G_P_29_Decode_Gc : Wuffs.U32 := 0;
+      G_Scratch_30_Decode_Id_Part0 : Wuffs.U64 := 0;
+      G_P_30_Decode_Id_Part0 : Wuffs.U32 := 0;
+      G_Scratch_31_Decode_Id_Part1 : Wuffs.U64 := 0;
+      G_P_31_Decode_Id_Part1 : Wuffs.U32 := 0;
+      G_S_31_Decode_Id_Part1_Which_Palette : G_U8_Range_0_1 := 0;
+      G_S_31_Decode_Id_Part1_Num_Palette_Entries : G_U32_Range_0_256 := 0;
+      G_S_31_Decode_Id_Part1_I : Wuffs.U32 := 0;
+      G_Scratch_32_Decode_Id_Part2 : Wuffs.U64 := 0;
+      G_P_32_Decode_Id_Part2 : Wuffs.U32 := 0;
+      G_S_32_Decode_Id_Part2_Block_Size : G_U64_Range_0_255 := 0;
+      G_S_32_Decode_Id_Part2_Need_Block_Size : Boolean := False;
    end record
    with Put_Image => G_Put_Image;
 

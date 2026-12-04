@@ -58,7 +58,7 @@ package body Wuffs.Std.Png is
    --  Wuffs: const LATIN_1
    LATIN_1 : constant Wuffs.U16_Array (0 .. 255) :=
      [16#0000#, 16#0000#, 16#0000#, 16#0000#, 16#0000#, 16#0000#, 16#0000#, 16#0000#, 16#0000#,
-      16#0000#, 16#0000#, 16#0000#, 16#0000#, 16#0000#, 16#0000#, 16#0000#, 16#0000#, 16#0000#,
+      16#0000#, 16#000A#, 16#0000#, 16#0000#, 16#0000#, 16#0000#, 16#0000#, 16#0000#, 16#0000#,
       16#0000#, 16#0000#, 16#0000#, 16#0000#, 16#0000#, 16#0000#, 16#0000#, 16#0000#, 16#0000#,
       16#0000#, 16#0000#, 16#0000#, 16#0000#, 16#0000#, 16#0020#, 16#0021#, 16#0022#, 16#0023#,
       16#0024#, 16#0025#, 16#0026#, 16#0027#, 16#0028#, 16#0029#, 16#002A#, 16#002B#, 16#002C#,
@@ -273,51 +273,51 @@ package body Wuffs.Std.Png is
       Self.G_Choosy_Filter_3 := 0;
       Self.G_Choosy_Filter_4 := 0;
       Self.G_Choosy_Filter_And_Swizzle := 0;
-      Self.G_P_13_Decode_Image_Config := 0;
-      Self.G_Scratch_14_Do_Decode_Image_Config := 0;
-      Self.G_P_14_Do_Decode_Image_Config := 0;
-      Self.G_S_14_Do_Decode_Image_Config_Checksum_Have := 0;
-      Self.G_Scratch_15_Decode_Ihdr := 0;
-      Self.G_P_15_Decode_Ihdr := 0;
-      Self.G_Scratch_19_Decode_Other_Chunk := 0;
-      Self.G_P_19_Decode_Other_Chunk := 0;
-      Self.G_Scratch_20_Decode_Actl := 0;
-      Self.G_P_20_Decode_Actl := 0;
-      Self.G_Scratch_21_Decode_Chrm := 0;
-      Self.G_P_21_Decode_Chrm := 0;
-      Self.G_Scratch_22_Decode_Cicp := 0;
-      Self.G_P_22_Decode_Cicp := 0;
-      Self.G_Scratch_24_Decode_Fctl := 0;
-      Self.G_P_24_Decode_Fctl := 0;
-      Self.G_S_24_Decode_Fctl_X0 := 0;
-      Self.G_S_24_Decode_Fctl_X1 := 0;
-      Self.G_S_24_Decode_Fctl_Y1 := 0;
-      Self.G_Scratch_25_Decode_Gama := 0;
-      Self.G_P_25_Decode_Gama := 0;
-      Self.G_P_26_Decode_Iccp := 0;
-      Self.G_Scratch_27_Decode_Plte := 0;
-      Self.G_P_27_Decode_Plte := 0;
-      Self.G_S_27_Decode_Plte_Num_Entries := 0;
-      Self.G_S_27_Decode_Plte_I := 0;
-      Self.G_P_28_Decode_Srgb := 0;
-      Self.G_Scratch_29_Decode_Trns := 0;
-      Self.G_P_29_Decode_Trns := 0;
-      Self.G_S_29_Decode_Trns_I := 0;
-      Self.G_S_29_Decode_Trns_N := 0;
-      Self.G_P_30_Decode_Frame_Config := 0;
-      Self.G_Scratch_31_Do_Decode_Frame_Config := 0;
-      Self.G_P_31_Do_Decode_Frame_Config := 0;
-      Self.G_Scratch_32_Skip_Frame := 0;
-      Self.G_P_32_Skip_Frame := 0;
-      Self.G_P_33_Decode_Frame := 0;
-      Self.G_Scratch_34_Do_Decode_Frame := 0;
-      Self.G_P_34_Do_Decode_Frame := 0;
-      Self.G_Scratch_35_Decode_Pass := 0;
-      Self.G_P_35_Decode_Pass := 0;
-      Self.G_P_42_Tell_Me_More := 0;
-      Self.G_Scratch_43_Do_Tell_Me_More := 0;
-      Self.G_P_43_Do_Tell_Me_More := 0;
-      Self.G_S_43_Do_Tell_Me_More_Zlib_Status := Wuffs.Ok_Status;
+      Self.G_P_16_Decode_Image_Config := 0;
+      Self.G_Scratch_17_Do_Decode_Image_Config := 0;
+      Self.G_P_17_Do_Decode_Image_Config := 0;
+      Self.G_S_17_Do_Decode_Image_Config_Checksum_Have := 0;
+      Self.G_Scratch_18_Decode_Ihdr := 0;
+      Self.G_P_18_Decode_Ihdr := 0;
+      Self.G_Scratch_22_Decode_Other_Chunk := 0;
+      Self.G_P_22_Decode_Other_Chunk := 0;
+      Self.G_Scratch_23_Decode_Actl := 0;
+      Self.G_P_23_Decode_Actl := 0;
+      Self.G_Scratch_24_Decode_Chrm := 0;
+      Self.G_P_24_Decode_Chrm := 0;
+      Self.G_Scratch_25_Decode_Cicp := 0;
+      Self.G_P_25_Decode_Cicp := 0;
+      Self.G_Scratch_27_Decode_Fctl := 0;
+      Self.G_P_27_Decode_Fctl := 0;
+      Self.G_S_27_Decode_Fctl_X0 := 0;
+      Self.G_S_27_Decode_Fctl_X1 := 0;
+      Self.G_S_27_Decode_Fctl_Y1 := 0;
+      Self.G_Scratch_28_Decode_Gama := 0;
+      Self.G_P_28_Decode_Gama := 0;
+      Self.G_P_29_Decode_Iccp := 0;
+      Self.G_Scratch_30_Decode_Plte := 0;
+      Self.G_P_30_Decode_Plte := 0;
+      Self.G_S_30_Decode_Plte_Num_Entries := 0;
+      Self.G_S_30_Decode_Plte_I := 0;
+      Self.G_P_31_Decode_Srgb := 0;
+      Self.G_Scratch_32_Decode_Trns := 0;
+      Self.G_P_32_Decode_Trns := 0;
+      Self.G_S_32_Decode_Trns_I := 0;
+      Self.G_S_32_Decode_Trns_N := 0;
+      Self.G_P_33_Decode_Frame_Config := 0;
+      Self.G_Scratch_34_Do_Decode_Frame_Config := 0;
+      Self.G_P_34_Do_Decode_Frame_Config := 0;
+      Self.G_Scratch_35_Skip_Frame := 0;
+      Self.G_P_35_Skip_Frame := 0;
+      Self.G_P_36_Decode_Frame := 0;
+      Self.G_Scratch_37_Do_Decode_Frame := 0;
+      Self.G_P_37_Do_Decode_Frame := 0;
+      Self.G_Scratch_38_Decode_Pass := 0;
+      Self.G_P_38_Decode_Pass := 0;
+      Self.G_P_45_Tell_Me_More := 0;
+      Self.G_Scratch_46_Do_Tell_Me_More := 0;
+      Self.G_P_46_Do_Tell_Me_More := 0;
+      Self.G_S_46_Do_Tell_Me_More_Zlib_Status := Wuffs.Ok_Status;
       Self.Magic := Wuffs.Runtime.Magic_Initialized;
    end Initialize;
 
@@ -1388,13 +1388,38 @@ package body Wuffs.Std.Png is
       then
          return 0;
       end if;
+      return Get_Quirk_U64 (Self, A_Key);
+   end Get_Quirk;
+
+   overriding function Set_Quirk
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
+   is
+      V_Status : Wuffs.Status := Wuffs.Ok_Status;
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
+         return
+           (if Self.Magic = Wuffs.Runtime.Magic_Disabled
+            then Wuffs.Base.Error_Disabled_By_Previous_Error
+            else Wuffs.Base.Error_Initialize_Not_Called);
+      end if;
+      V_Status := Set_Quirk_U64 (Self, A_Key => A_Key, A_Value => A_Value);
+      return Wuffs.Base.Ensure_Not_A_Suspension (V_Status);
+   end Set_Quirk;
+
+   overriding function Get_Quirk_U64 (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64 is
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized
+           and then Self.Magic /= Wuffs.Runtime.Magic_Disabled
+      then
+         return 0;
+      end if;
       if A_Key = 1 and then Self.F_Ignore_Checksum then
          return 1;
       end if;
       return 0;
-   end Get_Quirk;
+   end Get_Quirk_U64;
 
-   overriding function Set_Quirk
+   overriding function Set_Quirk_U64
      (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
    is
       G_Discard_1 : Wuffs.Status;
@@ -1408,11 +1433,35 @@ package body Wuffs.Std.Png is
       end if;
       if A_Key = 1 then
          Self.F_Ignore_Checksum := A_Value > 0;
-         G_Discard_1 := Wuffs.Std.Zlib.Set_Quirk (Self.F_Zlib, A_Key => A_Key, A_Value => A_Value);
+         G_Discard_1 :=
+           Wuffs.Std.Zlib.Set_Quirk_U64 (Self.F_Zlib, A_Key => A_Key, A_Value => A_Value);
          return Wuffs.Ok_Status;
       end if;
       return Wuffs.Base.Error_Unsupported_Option;
-   end Set_Quirk;
+   end Set_Quirk_U64;
+
+   overriding function Set_Quirk_Bytes
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status
+   is
+      pragma Unreferenced (A_Key);
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
+         return
+           (if Self.Magic = Wuffs.Runtime.Magic_Disabled
+            then Wuffs.Base.Error_Disabled_By_Previous_Error
+            else Wuffs.Base.Error_Initialize_Not_Called);
+      end if;
+      if not Wuffs.Runtime.Valid_Bounds (A_Value)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Value,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
+      then
+         Self.Magic := Wuffs.Runtime.Magic_Disabled;
+         return Wuffs.Base.Error_Bad_Argument;
+      end if;
+      return Wuffs.Base.Error_Unsupported_Option;
+   end Set_Quirk_Bytes;
 
    overriding function Decode_Image_Config
      (Self : in out Decoder;
@@ -1433,6 +1482,7 @@ package body Wuffs.Std.Png is
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
       if not A_Dst_Null'Valid
+           or else not Wuffs.Runtime.Valid_Bounds (A_Src)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Src,
                       Address => Self'Address,
@@ -1447,7 +1497,7 @@ package body Wuffs.Std.Png is
          return Wuffs.Base.Error_Interleaved_Coroutine_Calls;
       end if;
       Self.G_Active_Coroutine := 0;
-      G_Susp := Self.G_P_13_Decode_Image_Config;
+      G_Susp := Self.G_P_16_Decode_Image_Config;
       case G_Susp is
          when 0 =>
             null;
@@ -1478,10 +1528,10 @@ package body Wuffs.Std.Png is
       <<G_Resume_1>>
       goto G_Head_1;
       <<G_Ok>>
-      Self.G_P_13_Decode_Image_Config := 0;
+      Self.G_P_16_Decode_Image_Config := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_13_Decode_Image_Config := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_16_Decode_Image_Config := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       Self.G_Active_Coroutine := (if Wuffs.Is_Suspension (G_Status) then 1 else 0);
       <<G_Exit>>
       if Wuffs.Is_Error (G_Status) then
@@ -1529,9 +1579,9 @@ package body Wuffs.Std.Png is
       G_T19 : Wuffs.Base.IO.Reader;
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_14_Do_Decode_Image_Config;
+      G_Susp := Self.G_P_17_Do_Decode_Image_Config;
       if G_Susp /= 0 then
-         V_Checksum_Have := Self.G_S_14_Do_Decode_Image_Config_Checksum_Have;
+         V_Checksum_Have := Self.G_S_17_Do_Decode_Image_Config_Checksum_Have;
       end if;
       case G_Susp is
          when 0 =>
@@ -1569,7 +1619,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 8);
       goto G_Fi_4;
       <<G_Else_5>>
-      Self.G_Scratch_14_Do_Decode_Image_Config := 0;
+      Self.G_Scratch_17_Do_Decode_Image_Config := 0;
       G_Susp := 1;
       <<G_Resume_1>>
       loop
@@ -1580,7 +1630,7 @@ package body Wuffs.Std.Png is
          G_T19 := G_R_Src;
          Wuffs.Base.IO.Read_Step_LE (Data => A_Src,
                                      R => G_T19,
-                                     Scratch => Self.G_Scratch_14_Do_Decode_Image_Config,
+                                     Scratch => Self.G_Scratch_17_Do_Decode_Image_Config,
                                      Last_Shift => 56,
                                      Done => G_T2,
                                      Value => G_T3);
@@ -1601,7 +1651,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 8);
       goto G_Fi_6;
       <<G_Else_7>>
-      Self.G_Scratch_14_Do_Decode_Image_Config := 0;
+      Self.G_Scratch_17_Do_Decode_Image_Config := 0;
       G_Susp := 2;
       <<G_Resume_2>>
       loop
@@ -1612,7 +1662,7 @@ package body Wuffs.Std.Png is
          G_T19 := G_R_Src;
          Wuffs.Base.IO.Read_Step_LE (Data => A_Src,
                                      R => G_T19,
-                                     Scratch => Self.G_Scratch_14_Do_Decode_Image_Config,
+                                     Scratch => Self.G_Scratch_17_Do_Decode_Image_Config,
                                      Last_Shift => 56,
                                      Done => G_T5,
                                      Value => G_T6);
@@ -1684,7 +1734,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_10;
       <<G_Else_11>>
-      Self.G_Scratch_14_Do_Decode_Image_Config := 0;
+      Self.G_Scratch_17_Do_Decode_Image_Config := 0;
       G_Susp := 4;
       <<G_Resume_4>>
       loop
@@ -1695,7 +1745,7 @@ package body Wuffs.Std.Png is
          G_T19 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T19,
-                                     Scratch => Self.G_Scratch_14_Do_Decode_Image_Config,
+                                     Scratch => Self.G_Scratch_17_Do_Decode_Image_Config,
                                      Last_Shift => 24,
                                      Done => G_T11,
                                      Value => G_T12);
@@ -1813,7 +1863,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_19;
       <<G_Else_20>>
-      Self.G_Scratch_14_Do_Decode_Image_Config := 0;
+      Self.G_Scratch_17_Do_Decode_Image_Config := 0;
       G_Susp := 7;
       <<G_Resume_7>>
       loop
@@ -1824,7 +1874,7 @@ package body Wuffs.Std.Png is
          G_T19 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T19,
-                                     Scratch => Self.G_Scratch_14_Do_Decode_Image_Config,
+                                     Scratch => Self.G_Scratch_17_Do_Decode_Image_Config,
                                      Last_Shift => 24,
                                      Done => G_T17,
                                      Value => G_T18);
@@ -1872,11 +1922,11 @@ package body Wuffs.Std.Png is
       end if;
       Self.F_Call_Sequence := 16#20#;
       <<G_Ok>>
-      Self.G_P_14_Do_Decode_Image_Config := 0;
+      Self.G_P_17_Do_Decode_Image_Config := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_14_Do_Decode_Image_Config := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
-      Self.G_S_14_Do_Decode_Image_Config_Checksum_Have := V_Checksum_Have;
+      Self.G_P_17_Do_Decode_Image_Config := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_S_17_Do_Decode_Image_Config_Checksum_Have := V_Checksum_Have;
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -1907,7 +1957,7 @@ package body Wuffs.Std.Png is
       G_T12 : Wuffs.Base.IO.Reader;
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_15_Decode_Ihdr;
+      G_Susp := Self.G_P_18_Decode_Ihdr;
       case G_Susp is
          when 0 =>
             null;
@@ -1935,7 +1985,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_1;
       <<G_Else_2>>
-      Self.G_Scratch_15_Decode_Ihdr := 0;
+      Self.G_Scratch_18_Decode_Ihdr := 0;
       G_Susp := 1;
       <<G_Resume_1>>
       loop
@@ -1946,7 +1996,7 @@ package body Wuffs.Std.Png is
          G_T12 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T12,
-                                     Scratch => Self.G_Scratch_15_Decode_Ihdr,
+                                     Scratch => Self.G_Scratch_18_Decode_Ihdr,
                                      Last_Shift => 24,
                                      Done => G_T2,
                                      Value => G_T3);
@@ -1971,7 +2021,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_3;
       <<G_Else_4>>
-      Self.G_Scratch_15_Decode_Ihdr := 0;
+      Self.G_Scratch_18_Decode_Ihdr := 0;
       G_Susp := 2;
       <<G_Resume_2>>
       loop
@@ -1982,7 +2032,7 @@ package body Wuffs.Std.Png is
          G_T12 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T12,
-                                     Scratch => Self.G_Scratch_15_Decode_Ihdr,
+                                     Scratch => Self.G_Scratch_18_Decode_Ihdr,
                                      Last_Shift => 24,
                                      Done => G_T5,
                                      Value => G_T6);
@@ -2076,10 +2126,10 @@ package body Wuffs.Std.Png is
       Self.F_Overall_Workbuf_Length :=
         Wuffs.U64 (Self.F_Height) * (1 + Calculate_Bytes_Per_Row (Self, Self.F_Width));
       Choose_Filter_Implementations (Self);
-      Self.G_P_15_Decode_Ihdr := 0;
+      Self.G_P_18_Decode_Ihdr := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_15_Decode_Ihdr := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_18_Decode_Ihdr := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -2204,7 +2254,7 @@ package body Wuffs.Std.Png is
       G_T2 : Wuffs.Base.IO.Reader;
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_19_Decode_Other_Chunk;
+      G_Susp := Self.G_P_22_Decode_Other_Chunk;
       case G_Susp is
          when 0 =>
             null;
@@ -2517,11 +2567,11 @@ package body Wuffs.Std.Png is
       if Self.F_Metadata_Fourcc /= 0 then
          goto G_Else_37;
       end if;
-      Self.G_Scratch_19_Decode_Other_Chunk := Wuffs.U64 (Self.F_Chunk_Length);
+      Self.G_Scratch_22_Decode_Other_Chunk := Wuffs.U64 (Self.F_Chunk_Length);
       G_Susp := 11;
       <<G_Resume_11>>
       G_T2 := G_R_Src;
-      Wuffs.Base.IO.Skip (R => G_T2, Scratch => Self.G_Scratch_19_Decode_Other_Chunk, Done => G_T1);
+      Wuffs.Base.IO.Skip (R => G_T2, Scratch => Self.G_Scratch_22_Decode_Other_Chunk, Done => G_T1);
       G_R_Src := G_T2;
       if not G_T1 then
          G_Status := Wuffs.Base.Suspension_Short_Read;
@@ -2531,10 +2581,10 @@ package body Wuffs.Std.Png is
       <<G_Else_37>>
       null;
       <<G_Fi_36>>
-      Self.G_P_19_Decode_Other_Chunk := 0;
+      Self.G_P_22_Decode_Other_Chunk := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_19_Decode_Other_Chunk := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_22_Decode_Other_Chunk := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -2558,7 +2608,7 @@ package body Wuffs.Std.Png is
       G_T7 : Wuffs.Base.IO.Reader;
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_20_Decode_Actl;
+      G_Susp := Self.G_P_23_Decode_Actl;
       case G_Susp is
          when 0 =>
             null;
@@ -2584,7 +2634,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_1;
       <<G_Else_2>>
-      Self.G_Scratch_20_Decode_Actl := 0;
+      Self.G_Scratch_23_Decode_Actl := 0;
       G_Susp := 1;
       <<G_Resume_1>>
       loop
@@ -2595,7 +2645,7 @@ package body Wuffs.Std.Png is
          G_T7 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T7,
-                                     Scratch => Self.G_Scratch_20_Decode_Actl,
+                                     Scratch => Self.G_Scratch_23_Decode_Actl,
                                      Last_Shift => 24,
                                      Done => G_T2,
                                      Value => G_T3);
@@ -2616,7 +2666,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_3;
       <<G_Else_4>>
-      Self.G_Scratch_20_Decode_Actl := 0;
+      Self.G_Scratch_23_Decode_Actl := 0;
       G_Susp := 2;
       <<G_Resume_2>>
       loop
@@ -2627,7 +2677,7 @@ package body Wuffs.Std.Png is
          G_T7 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T7,
-                                     Scratch => Self.G_Scratch_20_Decode_Actl,
+                                     Scratch => Self.G_Scratch_23_Decode_Actl,
                                      Last_Shift => 24,
                                      Done => G_T5,
                                      Value => G_T6);
@@ -2637,10 +2687,10 @@ package body Wuffs.Std.Png is
       G_T4 := Wuffs.U32 (G_T6);
       <<G_Fi_3>>
       Self.F_Num_Animation_Loops_Value := G_T4;
-      Self.G_P_20_Decode_Actl := 0;
+      Self.G_P_23_Decode_Actl := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_20_Decode_Actl := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_23_Decode_Actl := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -2683,7 +2733,7 @@ package body Wuffs.Std.Png is
       G_T25 : Wuffs.Base.IO.Reader;
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_21_Decode_Chrm;
+      G_Susp := Self.G_P_24_Decode_Chrm;
       case G_Susp is
          when 0 =>
             null;
@@ -2723,7 +2773,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_1;
       <<G_Else_2>>
-      Self.G_Scratch_21_Decode_Chrm := 0;
+      Self.G_Scratch_24_Decode_Chrm := 0;
       G_Susp := 1;
       <<G_Resume_1>>
       loop
@@ -2734,7 +2784,7 @@ package body Wuffs.Std.Png is
          G_T25 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T25,
-                                     Scratch => Self.G_Scratch_21_Decode_Chrm,
+                                     Scratch => Self.G_Scratch_24_Decode_Chrm,
                                      Last_Shift => 24,
                                      Done => G_T2,
                                      Value => G_T3);
@@ -2752,7 +2802,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_3;
       <<G_Else_4>>
-      Self.G_Scratch_21_Decode_Chrm := 0;
+      Self.G_Scratch_24_Decode_Chrm := 0;
       G_Susp := 2;
       <<G_Resume_2>>
       loop
@@ -2763,7 +2813,7 @@ package body Wuffs.Std.Png is
          G_T25 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T25,
-                                     Scratch => Self.G_Scratch_21_Decode_Chrm,
+                                     Scratch => Self.G_Scratch_24_Decode_Chrm,
                                      Last_Shift => 24,
                                      Done => G_T5,
                                      Value => G_T6);
@@ -2781,7 +2831,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_5;
       <<G_Else_6>>
-      Self.G_Scratch_21_Decode_Chrm := 0;
+      Self.G_Scratch_24_Decode_Chrm := 0;
       G_Susp := 3;
       <<G_Resume_3>>
       loop
@@ -2792,7 +2842,7 @@ package body Wuffs.Std.Png is
          G_T25 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T25,
-                                     Scratch => Self.G_Scratch_21_Decode_Chrm,
+                                     Scratch => Self.G_Scratch_24_Decode_Chrm,
                                      Last_Shift => 24,
                                      Done => G_T8,
                                      Value => G_T9);
@@ -2811,7 +2861,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_7;
       <<G_Else_8>>
-      Self.G_Scratch_21_Decode_Chrm := 0;
+      Self.G_Scratch_24_Decode_Chrm := 0;
       G_Susp := 4;
       <<G_Resume_4>>
       loop
@@ -2822,7 +2872,7 @@ package body Wuffs.Std.Png is
          G_T25 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T25,
-                                     Scratch => Self.G_Scratch_21_Decode_Chrm,
+                                     Scratch => Self.G_Scratch_24_Decode_Chrm,
                                      Last_Shift => 24,
                                      Done => G_T11,
                                      Value => G_T12);
@@ -2840,7 +2890,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_9;
       <<G_Else_10>>
-      Self.G_Scratch_21_Decode_Chrm := 0;
+      Self.G_Scratch_24_Decode_Chrm := 0;
       G_Susp := 5;
       <<G_Resume_5>>
       loop
@@ -2851,7 +2901,7 @@ package body Wuffs.Std.Png is
          G_T25 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T25,
-                                     Scratch => Self.G_Scratch_21_Decode_Chrm,
+                                     Scratch => Self.G_Scratch_24_Decode_Chrm,
                                      Last_Shift => 24,
                                      Done => G_T14,
                                      Value => G_T15);
@@ -2869,7 +2919,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_11;
       <<G_Else_12>>
-      Self.G_Scratch_21_Decode_Chrm := 0;
+      Self.G_Scratch_24_Decode_Chrm := 0;
       G_Susp := 6;
       <<G_Resume_6>>
       loop
@@ -2880,7 +2930,7 @@ package body Wuffs.Std.Png is
          G_T25 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T25,
-                                     Scratch => Self.G_Scratch_21_Decode_Chrm,
+                                     Scratch => Self.G_Scratch_24_Decode_Chrm,
                                      Last_Shift => 24,
                                      Done => G_T17,
                                      Value => G_T18);
@@ -2899,7 +2949,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_13;
       <<G_Else_14>>
-      Self.G_Scratch_21_Decode_Chrm := 0;
+      Self.G_Scratch_24_Decode_Chrm := 0;
       G_Susp := 7;
       <<G_Resume_7>>
       loop
@@ -2910,7 +2960,7 @@ package body Wuffs.Std.Png is
          G_T25 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T25,
-                                     Scratch => Self.G_Scratch_21_Decode_Chrm,
+                                     Scratch => Self.G_Scratch_24_Decode_Chrm,
                                      Last_Shift => 24,
                                      Done => G_T20,
                                      Value => G_T21);
@@ -2928,7 +2978,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_15;
       <<G_Else_16>>
-      Self.G_Scratch_21_Decode_Chrm := 0;
+      Self.G_Scratch_24_Decode_Chrm := 0;
       G_Susp := 8;
       <<G_Resume_8>>
       loop
@@ -2939,7 +2989,7 @@ package body Wuffs.Std.Png is
          G_T25 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T25,
-                                     Scratch => Self.G_Scratch_21_Decode_Chrm,
+                                     Scratch => Self.G_Scratch_24_Decode_Chrm,
                                      Last_Shift => 24,
                                      Done => G_T23,
                                      Value => G_T24);
@@ -2950,10 +3000,10 @@ package body Wuffs.Std.Png is
       <<G_Fi_15>>
       V_U := Wuffs.U64 (G_T22);
       Self.F_Metadata_Z := Self.F_Metadata_Z or Interfaces.Shift_Left (16#FF_FFFF# and V_U, 40);
-      Self.G_P_21_Decode_Chrm := 0;
+      Self.G_P_24_Decode_Chrm := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_21_Decode_Chrm := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_24_Decode_Chrm := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -2974,7 +3024,7 @@ package body Wuffs.Std.Png is
       G_T4 : Wuffs.Base.IO.Reader;
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_22_Decode_Cicp;
+      G_Susp := Self.G_P_25_Decode_Cicp;
       case G_Susp is
          when 0 =>
             null;
@@ -2997,7 +3047,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_1;
       <<G_Else_2>>
-      Self.G_Scratch_22_Decode_Cicp := 0;
+      Self.G_Scratch_25_Decode_Cicp := 0;
       G_Susp := 1;
       <<G_Resume_1>>
       loop
@@ -3008,7 +3058,7 @@ package body Wuffs.Std.Png is
          G_T4 := G_R_Src;
          Wuffs.Base.IO.Read_Step_LE (Data => A_Src,
                                      R => G_T4,
-                                     Scratch => Self.G_Scratch_22_Decode_Cicp,
+                                     Scratch => Self.G_Scratch_25_Decode_Cicp,
                                      Last_Shift => 24,
                                      Done => G_T2,
                                      Value => G_T3);
@@ -3020,10 +3070,10 @@ package body Wuffs.Std.Png is
       Self.F_Metadata_X := Wuffs.U64 (G_T1);
       Self.F_Metadata_Y := 0;
       Self.F_Metadata_Z := 0;
-      Self.G_P_22_Decode_Cicp := 0;
+      Self.G_P_25_Decode_Cicp := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_22_Decode_Cicp := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_25_Decode_Cicp := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -3095,11 +3145,11 @@ package body Wuffs.Std.Png is
       G_T24 : Wuffs.Base.IO.Reader;
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_24_Decode_Fctl;
+      G_Susp := Self.G_P_27_Decode_Fctl;
       if G_Susp /= 0 then
-         V_X0 := Self.G_S_24_Decode_Fctl_X0;
-         V_X1 := Self.G_S_24_Decode_Fctl_X1;
-         V_Y1 := Self.G_S_24_Decode_Fctl_Y1;
+         V_X0 := Self.G_S_27_Decode_Fctl_X0;
+         V_X1 := Self.G_S_27_Decode_Fctl_X1;
+         V_Y1 := Self.G_S_27_Decode_Fctl_Y1;
       end if;
       case G_Susp is
          when 0 =>
@@ -3137,7 +3187,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_1;
       <<G_Else_2>>
-      Self.G_Scratch_24_Decode_Fctl := 0;
+      Self.G_Scratch_27_Decode_Fctl := 0;
       G_Susp := 1;
       <<G_Resume_1>>
       loop
@@ -3148,7 +3198,7 @@ package body Wuffs.Std.Png is
          G_T24 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T24,
-                                     Scratch => Self.G_Scratch_24_Decode_Fctl,
+                                     Scratch => Self.G_Scratch_27_Decode_Fctl,
                                      Last_Shift => 24,
                                      Done => G_T2,
                                      Value => G_T3);
@@ -3173,7 +3223,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_3;
       <<G_Else_4>>
-      Self.G_Scratch_24_Decode_Fctl := 0;
+      Self.G_Scratch_27_Decode_Fctl := 0;
       G_Susp := 2;
       <<G_Resume_2>>
       loop
@@ -3184,7 +3234,7 @@ package body Wuffs.Std.Png is
          G_T24 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T24,
-                                     Scratch => Self.G_Scratch_24_Decode_Fctl,
+                                     Scratch => Self.G_Scratch_27_Decode_Fctl,
                                      Last_Shift => 24,
                                      Done => G_T5,
                                      Value => G_T6);
@@ -3201,7 +3251,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_5;
       <<G_Else_6>>
-      Self.G_Scratch_24_Decode_Fctl := 0;
+      Self.G_Scratch_27_Decode_Fctl := 0;
       G_Susp := 3;
       <<G_Resume_3>>
       loop
@@ -3212,7 +3262,7 @@ package body Wuffs.Std.Png is
          G_T24 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T24,
-                                     Scratch => Self.G_Scratch_24_Decode_Fctl,
+                                     Scratch => Self.G_Scratch_27_Decode_Fctl,
                                      Last_Shift => 24,
                                      Done => G_T8,
                                      Value => G_T9);
@@ -3229,7 +3279,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_7;
       <<G_Else_8>>
-      Self.G_Scratch_24_Decode_Fctl := 0;
+      Self.G_Scratch_27_Decode_Fctl := 0;
       G_Susp := 4;
       <<G_Resume_4>>
       loop
@@ -3240,7 +3290,7 @@ package body Wuffs.Std.Png is
          G_T24 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T24,
-                                     Scratch => Self.G_Scratch_24_Decode_Fctl,
+                                     Scratch => Self.G_Scratch_27_Decode_Fctl,
                                      Last_Shift => 24,
                                      Done => G_T11,
                                      Value => G_T12);
@@ -3257,7 +3307,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_9;
       <<G_Else_10>>
-      Self.G_Scratch_24_Decode_Fctl := 0;
+      Self.G_Scratch_27_Decode_Fctl := 0;
       G_Susp := 5;
       <<G_Resume_5>>
       loop
@@ -3268,7 +3318,7 @@ package body Wuffs.Std.Png is
          G_T24 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T24,
-                                     Scratch => Self.G_Scratch_24_Decode_Fctl,
+                                     Scratch => Self.G_Scratch_27_Decode_Fctl,
                                      Last_Shift => 24,
                                      Done => G_T14,
                                      Value => G_T15);
@@ -3307,7 +3357,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 2);
       goto G_Fi_11;
       <<G_Else_12>>
-      Self.G_Scratch_24_Decode_Fctl := 0;
+      Self.G_Scratch_27_Decode_Fctl := 0;
       G_Susp := 6;
       <<G_Resume_6>>
       loop
@@ -3318,7 +3368,7 @@ package body Wuffs.Std.Png is
          G_T24 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T24,
-                                     Scratch => Self.G_Scratch_24_Decode_Fctl,
+                                     Scratch => Self.G_Scratch_27_Decode_Fctl,
                                      Last_Shift => 8,
                                      Done => G_T17,
                                      Value => G_T18);
@@ -3335,7 +3385,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 2);
       goto G_Fi_13;
       <<G_Else_14>>
-      Self.G_Scratch_24_Decode_Fctl := 0;
+      Self.G_Scratch_27_Decode_Fctl := 0;
       G_Susp := 7;
       <<G_Resume_7>>
       loop
@@ -3346,7 +3396,7 @@ package body Wuffs.Std.Png is
          G_T24 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T24,
-                                     Scratch => Self.G_Scratch_24_Decode_Fctl,
+                                     Scratch => Self.G_Scratch_27_Decode_Fctl,
                                      Last_Shift => 8,
                                      Done => G_T20,
                                      Value => G_T21);
@@ -3404,13 +3454,13 @@ package body Wuffs.Std.Png is
          Self.F_First_Disposal := Self.F_Frame_Disposal;
          Self.F_First_Overwrite_Instead_Of_Blend := Self.F_Frame_Overwrite_Instead_Of_Blend;
       end if;
-      Self.G_P_24_Decode_Fctl := 0;
+      Self.G_P_27_Decode_Fctl := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_24_Decode_Fctl := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
-      Self.G_S_24_Decode_Fctl_X0 := V_X0;
-      Self.G_S_24_Decode_Fctl_X1 := V_X1;
-      Self.G_S_24_Decode_Fctl_Y1 := V_Y1;
+      Self.G_P_27_Decode_Fctl := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_S_27_Decode_Fctl_X0 := V_X0;
+      Self.G_S_27_Decode_Fctl_X1 := V_X1;
+      Self.G_S_27_Decode_Fctl_Y1 := V_Y1;
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -3431,7 +3481,7 @@ package body Wuffs.Std.Png is
       G_T4 : Wuffs.Base.IO.Reader;
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_25_Decode_Gama;
+      G_Susp := Self.G_P_28_Decode_Gama;
       case G_Susp is
          when 0 =>
             null;
@@ -3454,7 +3504,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_1;
       <<G_Else_2>>
-      Self.G_Scratch_25_Decode_Gama := 0;
+      Self.G_Scratch_28_Decode_Gama := 0;
       G_Susp := 1;
       <<G_Resume_1>>
       loop
@@ -3465,7 +3515,7 @@ package body Wuffs.Std.Png is
          G_T4 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T4,
-                                     Scratch => Self.G_Scratch_25_Decode_Gama,
+                                     Scratch => Self.G_Scratch_28_Decode_Gama,
                                      Last_Shift => 24,
                                      Done => G_T2,
                                      Value => G_T3);
@@ -3477,10 +3527,10 @@ package body Wuffs.Std.Png is
       Self.F_Metadata_X := Wuffs.U64 (G_T1);
       Self.F_Metadata_Y := 0;
       Self.F_Metadata_Z := 0;
-      Self.G_P_25_Decode_Gama := 0;
+      Self.G_P_28_Decode_Gama := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_25_Decode_Gama := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_28_Decode_Gama := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -3500,7 +3550,7 @@ package body Wuffs.Std.Png is
       G_T2 : Wuffs.U8;
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_26_Decode_Iccp;
+      G_Susp := Self.G_P_29_Decode_Iccp;
       case G_Susp is
          when 0 =>
             null;
@@ -3553,10 +3603,10 @@ package body Wuffs.Std.Png is
       Self.F_Metadata_X := 0;
       Self.F_Metadata_Y := 0;
       Self.F_Metadata_Z := 0;
-      Self.G_P_26_Decode_Iccp := 0;
+      Self.G_P_29_Decode_Iccp := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_26_Decode_Iccp := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_29_Decode_Iccp := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -3580,10 +3630,10 @@ package body Wuffs.Std.Png is
       G_T4 : Wuffs.Base.IO.Reader;
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_27_Decode_Plte;
+      G_Susp := Self.G_P_30_Decode_Plte;
       if G_Susp /= 0 then
-         V_Num_Entries := Self.G_S_27_Decode_Plte_Num_Entries;
-         V_I := Self.G_S_27_Decode_Plte_I;
+         V_Num_Entries := Self.G_S_30_Decode_Plte_Num_Entries;
+         V_I := Self.G_S_30_Decode_Plte_I;
       end if;
       case G_Susp is
          when 0 =>
@@ -3613,7 +3663,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 3);
       goto G_Fi_3;
       <<G_Else_4>>
-      Self.G_Scratch_27_Decode_Plte := 0;
+      Self.G_Scratch_30_Decode_Plte := 0;
       G_Susp := 1;
       <<G_Resume_1>>
       loop
@@ -3624,7 +3674,7 @@ package body Wuffs.Std.Png is
          G_T4 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T4,
-                                     Scratch => Self.G_Scratch_27_Decode_Plte,
+                                     Scratch => Self.G_Scratch_30_Decode_Plte,
                                      Last_Shift => 16,
                                      Done => G_T2,
                                      Value => G_T3);
@@ -3652,12 +3702,12 @@ package body Wuffs.Std.Png is
          Self.F_Src_Palette (Wuffs.Index (4 * V_I) + 3) := 16#FF#;
          V_I := V_I + 1;
       end loop;
-      Self.G_P_27_Decode_Plte := 0;
+      Self.G_P_30_Decode_Plte := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_27_Decode_Plte := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
-      Self.G_S_27_Decode_Plte_Num_Entries := V_Num_Entries;
-      Self.G_S_27_Decode_Plte_I := V_I;
+      Self.G_P_30_Decode_Plte := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_S_30_Decode_Plte_Num_Entries := V_Num_Entries;
+      Self.G_S_30_Decode_Plte_I := V_I;
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -3675,7 +3725,7 @@ package body Wuffs.Std.Png is
       G_Susp : Wuffs.U32;
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_28_Decode_Srgb;
+      G_Susp := Self.G_P_31_Decode_Srgb;
       case G_Susp is
          when 0 =>
             null;
@@ -3701,10 +3751,10 @@ package body Wuffs.Std.Png is
       Self.F_Metadata_X := Wuffs.U64 (G_T1);
       Self.F_Metadata_Y := 0;
       Self.F_Metadata_Z := 0;
-      Self.G_P_28_Decode_Srgb := 0;
+      Self.G_P_31_Decode_Srgb := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_28_Decode_Srgb := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_31_Decode_Srgb := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -3732,10 +3782,10 @@ package body Wuffs.Std.Png is
       G_T8 : Wuffs.Base.IO.Reader;
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_29_Decode_Trns;
+      G_Susp := Self.G_P_32_Decode_Trns;
       if G_Susp /= 0 then
-         V_I := Self.G_S_29_Decode_Trns_I;
-         V_N := Self.G_S_29_Decode_Trns_N;
+         V_I := Self.G_S_32_Decode_Trns_I;
+         V_N := Self.G_S_32_Decode_Trns_N;
       end if;
       case G_Susp is
          when 0 =>
@@ -3772,7 +3822,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 2);
       goto G_Fi_3;
       <<G_Else_4>>
-      Self.G_Scratch_29_Decode_Trns := 0;
+      Self.G_Scratch_32_Decode_Trns := 0;
       G_Susp := 1;
       <<G_Resume_1>>
       loop
@@ -3783,7 +3833,7 @@ package body Wuffs.Std.Png is
          G_T8 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T8,
-                                     Scratch => Self.G_Scratch_29_Decode_Trns,
+                                     Scratch => Self.G_Scratch_32_Decode_Trns,
                                      Last_Shift => 8,
                                      Done => G_T2,
                                      Value => G_T3);
@@ -3829,7 +3879,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 6);
       goto G_Fi_6;
       <<G_Else_7>>
-      Self.G_Scratch_29_Decode_Trns := 0;
+      Self.G_Scratch_32_Decode_Trns := 0;
       G_Susp := 2;
       <<G_Resume_2>>
       loop
@@ -3840,7 +3890,7 @@ package body Wuffs.Std.Png is
          G_T8 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T8,
-                                     Scratch => Self.G_Scratch_29_Decode_Trns,
+                                     Scratch => Self.G_Scratch_32_Decode_Trns,
                                      Last_Shift => 40,
                                      Done => G_T5,
                                      Value => G_T6);
@@ -3895,12 +3945,12 @@ package body Wuffs.Std.Png is
       G_Status := Error_Bad_Chunk;
       goto G_Exit;
       <<G_Fi_1>>
-      Self.G_P_29_Decode_Trns := 0;
+      Self.G_P_32_Decode_Trns := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_29_Decode_Trns := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
-      Self.G_S_29_Decode_Trns_I := V_I;
-      Self.G_S_29_Decode_Trns_N := V_N;
+      Self.G_P_32_Decode_Trns := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_S_32_Decode_Trns_I := V_I;
+      Self.G_S_32_Decode_Trns_N := V_N;
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -3925,6 +3975,7 @@ package body Wuffs.Std.Png is
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
       if not A_Dst_Null'Valid
+           or else not Wuffs.Runtime.Valid_Bounds (A_Src)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Src,
                       Address => Self'Address,
@@ -3939,7 +3990,7 @@ package body Wuffs.Std.Png is
          return Wuffs.Base.Error_Interleaved_Coroutine_Calls;
       end if;
       Self.G_Active_Coroutine := 0;
-      G_Susp := Self.G_P_30_Decode_Frame_Config;
+      G_Susp := Self.G_P_33_Decode_Frame_Config;
       case G_Susp is
          when 0 =>
             null;
@@ -3970,10 +4021,10 @@ package body Wuffs.Std.Png is
       <<G_Resume_1>>
       goto G_Head_1;
       <<G_Ok>>
-      Self.G_P_30_Decode_Frame_Config := 0;
+      Self.G_P_33_Decode_Frame_Config := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_30_Decode_Frame_Config := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_33_Decode_Frame_Config := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       Self.G_Active_Coroutine := (if Wuffs.Is_Suspension (G_Status) then 2 else 0);
       <<G_Exit>>
       if Wuffs.Is_Error (G_Status) then
@@ -4012,7 +4063,7 @@ package body Wuffs.Std.Png is
       G_T13 : Wuffs.Base.IO.Reader;
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_31_Do_Decode_Frame_Config;
+      G_Susp := Self.G_P_34_Do_Decode_Frame_Config;
       case G_Susp is
          when 0 =>
             null;
@@ -4118,7 +4169,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_11;
       <<G_Else_12>>
-      Self.G_Scratch_31_Do_Decode_Frame_Config := 0;
+      Self.G_Scratch_34_Do_Decode_Frame_Config := 0;
       G_Susp := 3;
       <<G_Resume_3>>
       loop
@@ -4129,7 +4180,7 @@ package body Wuffs.Std.Png is
          G_T13 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T13,
-                                     Scratch => Self.G_Scratch_31_Do_Decode_Frame_Config,
+                                     Scratch => Self.G_Scratch_34_Do_Decode_Frame_Config,
                                      Last_Shift => 24,
                                      Done => G_T3,
                                      Value => G_T4);
@@ -4146,7 +4197,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_13;
       <<G_Else_14>>
-      Self.G_Scratch_31_Do_Decode_Frame_Config := 0;
+      Self.G_Scratch_34_Do_Decode_Frame_Config := 0;
       G_Susp := 4;
       <<G_Resume_4>>
       loop
@@ -4157,7 +4208,7 @@ package body Wuffs.Std.Png is
          G_T13 := G_R_Src;
          Wuffs.Base.IO.Read_Step_LE (Data => A_Src,
                                      R => G_T13,
-                                     Scratch => Self.G_Scratch_31_Do_Decode_Frame_Config,
+                                     Scratch => Self.G_Scratch_34_Do_Decode_Frame_Config,
                                      Last_Shift => 24,
                                      Done => G_T6,
                                      Value => G_T7);
@@ -4181,7 +4232,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_17;
       <<G_Else_18>>
-      Self.G_Scratch_31_Do_Decode_Frame_Config := 0;
+      Self.G_Scratch_34_Do_Decode_Frame_Config := 0;
       G_Susp := 5;
       <<G_Resume_5>>
       loop
@@ -4192,7 +4243,7 @@ package body Wuffs.Std.Png is
          G_T13 := G_R_Src;
          Wuffs.Base.IO.Read_Step_LE (Data => A_Src,
                                      R => G_T13,
-                                     Scratch => Self.G_Scratch_31_Do_Decode_Frame_Config,
+                                     Scratch => Self.G_Scratch_34_Do_Decode_Frame_Config,
                                      Last_Shift => 24,
                                      Done => G_T9,
                                      Value => G_T10);
@@ -4228,12 +4279,12 @@ package body Wuffs.Std.Png is
       if not Wuffs.Is_Ok (G_Status) then
          goto G_Suspend;
       end if;
-      Self.G_Scratch_31_Do_Decode_Frame_Config := 4;
+      Self.G_Scratch_34_Do_Decode_Frame_Config := 4;
       G_Susp := 7;
       <<G_Resume_7>>
       G_T13 := G_R_Src;
       Wuffs.Base.IO.Skip (R => G_T13,
-                          Scratch => Self.G_Scratch_31_Do_Decode_Frame_Config,
+                          Scratch => Self.G_Scratch_34_Do_Decode_Frame_Config,
                           Done => G_T11);
       G_R_Src := G_T13;
       if not G_T11 then
@@ -4257,12 +4308,12 @@ package body Wuffs.Std.Png is
          G_Status := Wuffs.Base.Note_Metadata_Reported;
          goto G_Ok;
       end if;
-      Self.G_Scratch_31_Do_Decode_Frame_Config := 4;
+      Self.G_Scratch_34_Do_Decode_Frame_Config := 4;
       G_Susp := 9;
       <<G_Resume_9>>
       G_T13 := G_R_Src;
       Wuffs.Base.IO.Skip (R => G_T13,
-                          Scratch => Self.G_Scratch_31_Do_Decode_Frame_Config,
+                          Scratch => Self.G_Scratch_34_Do_Decode_Frame_Config,
                           Done => G_T12);
       G_R_Src := G_T13;
       if not G_T12 then
@@ -4295,10 +4346,10 @@ package body Wuffs.Std.Png is
         Wuffs.Base.Ints.Sat_Add_U32 (X => Self.F_Num_Decoded_Frame_Configs_Value, Y => 1);
       Self.F_Call_Sequence := 16#40#;
       <<G_Ok>>
-      Self.G_P_31_Do_Decode_Frame_Config := 0;
+      Self.G_P_34_Do_Decode_Frame_Config := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_31_Do_Decode_Frame_Config := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_34_Do_Decode_Frame_Config := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -4322,7 +4373,7 @@ package body Wuffs.Std.Png is
       G_T6 : Wuffs.Base.IO.Reader;
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_32_Skip_Frame;
+      G_Susp := Self.G_P_35_Skip_Frame;
       case G_Susp is
          when 0 =>
             null;
@@ -4391,7 +4442,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_8;
       <<G_Else_9>>
-      Self.G_Scratch_32_Skip_Frame := 0;
+      Self.G_Scratch_35_Skip_Frame := 0;
       G_Susp := 2;
       <<G_Resume_2>>
       loop
@@ -4402,7 +4453,7 @@ package body Wuffs.Std.Png is
          G_T6 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T6,
-                                     Scratch => Self.G_Scratch_32_Skip_Frame,
+                                     Scratch => Self.G_Scratch_35_Skip_Frame,
                                      Last_Shift => 24,
                                      Done => G_T2,
                                      Value => G_T3);
@@ -4420,11 +4471,11 @@ package body Wuffs.Std.Png is
          goto G_Exit;
       end if;
       Self.F_Next_Animation_Seq_Num := Self.F_Next_Animation_Seq_Num + 1;
-      Self.G_Scratch_32_Skip_Frame := Wuffs.U64 (Self.F_Chunk_Length) + 4;
+      Self.G_Scratch_35_Skip_Frame := Wuffs.U64 (Self.F_Chunk_Length) + 4;
       G_Susp := 3;
       <<G_Resume_3>>
       G_T6 := G_R_Src;
-      Wuffs.Base.IO.Skip (R => G_T6, Scratch => Self.G_Scratch_32_Skip_Frame, Done => G_T4);
+      Wuffs.Base.IO.Skip (R => G_T6, Scratch => Self.G_Scratch_35_Skip_Frame, Done => G_T4);
       G_R_Src := G_T6;
       if not G_T4 then
          G_Status := Wuffs.Base.Suspension_Short_Read;
@@ -4446,11 +4497,11 @@ package body Wuffs.Std.Png is
       <<G_Else_11>>
       null;
       <<G_Fi_5>>
-      Self.G_Scratch_32_Skip_Frame := Wuffs.U64 (Self.F_Chunk_Length) + 12;
+      Self.G_Scratch_35_Skip_Frame := Wuffs.U64 (Self.F_Chunk_Length) + 12;
       G_Susp := 4;
       <<G_Resume_4>>
       G_T6 := G_R_Src;
-      Wuffs.Base.IO.Skip (R => G_T6, Scratch => Self.G_Scratch_32_Skip_Frame, Done => G_T5);
+      Wuffs.Base.IO.Skip (R => G_T6, Scratch => Self.G_Scratch_35_Skip_Frame, Done => G_T5);
       G_R_Src := G_T6;
       if not G_T5 then
          G_Status := Wuffs.Base.Suspension_Short_Read;
@@ -4463,10 +4514,10 @@ package body Wuffs.Std.Png is
       Self.F_Num_Decoded_Frames_Value :=
         Wuffs.Base.Ints.Sat_Add_U32 (X => Self.F_Num_Decoded_Frames_Value, Y => 1);
       Self.F_Call_Sequence := 16#20#;
-      Self.G_P_32_Skip_Frame := 0;
+      Self.G_P_35_Skip_Frame := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_32_Skip_Frame := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_35_Skip_Frame := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -4496,18 +4547,22 @@ package body Wuffs.Std.Png is
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
       if not A_Opts_Null'Valid
+           or else not Wuffs.Runtime.Valid_Bounds (A_Dst_Pixels)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Dst_Pixels,
                       Address => Self'Address,
                       Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Dst_Palette)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Dst_Palette,
                       Address => Self'Address,
                       Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Src)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Src,
                       Address => Self'Address,
                       Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Workbuf)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Workbuf,
                       Address => Self'Address,
@@ -4531,7 +4586,7 @@ package body Wuffs.Std.Png is
          return Wuffs.Base.Error_Interleaved_Coroutine_Calls;
       end if;
       Self.G_Active_Coroutine := 0;
-      G_Susp := Self.G_P_33_Decode_Frame;
+      G_Susp := Self.G_P_36_Decode_Frame;
       case G_Susp is
          when 0 =>
             null;
@@ -4567,10 +4622,10 @@ package body Wuffs.Std.Png is
       <<G_Resume_1>>
       goto G_Head_1;
       <<G_Ok>>
-      Self.G_P_33_Decode_Frame := 0;
+      Self.G_P_36_Decode_Frame := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_33_Decode_Frame := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_36_Decode_Frame := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       Self.G_Active_Coroutine := (if Wuffs.Is_Suspension (G_Status) then 3 else 0);
       <<G_Exit>>
       if Wuffs.Is_Error (G_Status) then
@@ -4621,7 +4676,7 @@ package body Wuffs.Std.Png is
       G_T14 : Wuffs.Base.IO.Reader;
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_34_Do_Decode_Frame;
+      G_Susp := Self.G_P_37_Do_Decode_Frame;
       case G_Susp is
          when 0 =>
             null;
@@ -4724,7 +4779,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_12;
       <<G_Else_13>>
-      Self.G_Scratch_34_Do_Decode_Frame := 0;
+      Self.G_Scratch_37_Do_Decode_Frame := 0;
       G_Susp := 3;
       <<G_Resume_3>>
       loop
@@ -4735,7 +4790,7 @@ package body Wuffs.Std.Png is
          G_T14 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T14,
-                                     Scratch => Self.G_Scratch_34_Do_Decode_Frame,
+                                     Scratch => Self.G_Scratch_37_Do_Decode_Frame,
                                      Last_Shift => 24,
                                      Done => G_T5,
                                      Value => G_T6);
@@ -4761,11 +4816,11 @@ package body Wuffs.Std.Png is
       G_Status := Error_Bad_Chunk;
       goto G_Exit;
       <<G_Else_14>>
-      Self.G_Scratch_34_Do_Decode_Frame := Wuffs.U64 (Self.F_Chunk_Length) + 12;
+      Self.G_Scratch_37_Do_Decode_Frame := Wuffs.U64 (Self.F_Chunk_Length) + 12;
       G_Susp := 4;
       <<G_Resume_4>>
       G_T14 := G_R_Src;
-      Wuffs.Base.IO.Skip (R => G_T14, Scratch => Self.G_Scratch_34_Do_Decode_Frame, Done => G_T7);
+      Wuffs.Base.IO.Skip (R => G_T14, Scratch => Self.G_Scratch_37_Do_Decode_Frame, Done => G_T7);
       G_R_Src := G_T14;
       if not G_T7 then
          G_Status := Wuffs.Base.Suspension_Short_Read;
@@ -4778,7 +4833,7 @@ package body Wuffs.Std.Png is
       if Self.F_Zlib_Is_Dirty then
          Wuffs.Std.Zlib.Initialize (Self.F_Zlib);
          if Self.F_Ignore_Checksum then
-            G_Discard_8 := Wuffs.Std.Zlib.Set_Quirk (Self.F_Zlib, A_Key => 1, A_Value => 1);
+            G_Discard_8 := Wuffs.Std.Zlib.Set_Quirk_U64 (Self.F_Zlib, A_Key => 1, A_Value => 1);
          end if;
       end if;
       Self.F_Zlib_Is_Dirty := True;
@@ -4922,10 +4977,10 @@ package body Wuffs.Std.Png is
         Wuffs.Base.Ints.Sat_Add_U32 (X => Self.F_Num_Decoded_Frames_Value, Y => 1);
       Self.F_Call_Sequence := 16#20#;
       <<G_Ok>>
-      Self.G_P_34_Do_Decode_Frame := 0;
+      Self.G_P_37_Do_Decode_Frame := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_34_Do_Decode_Frame := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_37_Do_Decode_Frame := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -4978,7 +5033,7 @@ package body Wuffs.Std.Png is
       G_T24 : Wuffs.Base.IO.Reader;
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_35_Decode_Pass;
+      G_Susp := Self.G_P_38_Decode_Pass;
       case G_Susp is
          when 0 =>
             null;
@@ -5092,7 +5147,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_5;
       <<G_Else_6>>
-      Self.G_Scratch_35_Decode_Pass := 0;
+      Self.G_Scratch_38_Decode_Pass := 0;
       G_Susp := 1;
       <<G_Resume_1>>
       loop
@@ -5103,7 +5158,7 @@ package body Wuffs.Std.Png is
          G_T24 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T24,
-                                     Scratch => Self.G_Scratch_35_Decode_Pass,
+                                     Scratch => Self.G_Scratch_38_Decode_Pass,
                                      Last_Shift => 24,
                                      Done => G_T6,
                                      Value => G_T7);
@@ -5159,7 +5214,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_10;
       <<G_Else_11>>
-      Self.G_Scratch_35_Decode_Pass := 0;
+      Self.G_Scratch_38_Decode_Pass := 0;
       G_Susp := 2;
       <<G_Resume_2>>
       loop
@@ -5170,7 +5225,7 @@ package body Wuffs.Std.Png is
          G_T24 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T24,
-                                     Scratch => Self.G_Scratch_35_Decode_Pass,
+                                     Scratch => Self.G_Scratch_38_Decode_Pass,
                                      Last_Shift => 24,
                                      Done => G_T10,
                                      Value => G_T11);
@@ -5200,7 +5255,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_12;
       <<G_Else_13>>
-      Self.G_Scratch_35_Decode_Pass := 0;
+      Self.G_Scratch_38_Decode_Pass := 0;
       G_Susp := 3;
       <<G_Resume_3>>
       loop
@@ -5211,7 +5266,7 @@ package body Wuffs.Std.Png is
          G_T24 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T24,
-                                     Scratch => Self.G_Scratch_35_Decode_Pass,
+                                     Scratch => Self.G_Scratch_38_Decode_Pass,
                                      Last_Shift => 24,
                                      Done => G_T14,
                                      Value => G_T15);
@@ -5228,7 +5283,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_14;
       <<G_Else_15>>
-      Self.G_Scratch_35_Decode_Pass := 0;
+      Self.G_Scratch_38_Decode_Pass := 0;
       G_Susp := 4;
       <<G_Resume_4>>
       loop
@@ -5239,7 +5294,7 @@ package body Wuffs.Std.Png is
          G_T24 := G_R_Src;
          Wuffs.Base.IO.Read_Step_LE (Data => A_Src,
                                      R => G_T24,
-                                     Scratch => Self.G_Scratch_35_Decode_Pass,
+                                     Scratch => Self.G_Scratch_38_Decode_Pass,
                                      Last_Shift => 24,
                                      Done => G_T17,
                                      Value => G_T18);
@@ -5280,7 +5335,7 @@ package body Wuffs.Std.Png is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_18;
       <<G_Else_19>>
-      Self.G_Scratch_35_Decode_Pass := 0;
+      Self.G_Scratch_38_Decode_Pass := 0;
       G_Susp := 5;
       <<G_Resume_5>>
       loop
@@ -5291,7 +5346,7 @@ package body Wuffs.Std.Png is
          G_T24 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T24,
-                                     Scratch => Self.G_Scratch_35_Decode_Pass,
+                                     Scratch => Self.G_Scratch_38_Decode_Pass,
                                      Last_Shift => 24,
                                      Done => G_T22,
                                      Value => G_T23);
@@ -5335,10 +5390,10 @@ package body Wuffs.Std.Png is
          end if;
       end if;
       <<G_Ok>>
-      Self.G_P_35_Decode_Pass := 0;
+      Self.G_P_38_Decode_Pass := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_35_Decode_Pass := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_38_Decode_Pass := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -5464,10 +5519,12 @@ package body Wuffs.Std.Png is
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
       if not A_Minfo_Null'Valid
+           or else not Wuffs.Runtime.Valid_Bounds (A_Dst)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Dst,
                       Address => Self'Address,
                       Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Src)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Src,
                       Address => Self'Address,
@@ -5483,7 +5540,7 @@ package body Wuffs.Std.Png is
          return Wuffs.Base.Error_Interleaved_Coroutine_Calls;
       end if;
       Self.G_Active_Coroutine := 0;
-      G_Susp := Self.G_P_42_Tell_Me_More;
+      G_Susp := Self.G_P_45_Tell_Me_More;
       case G_Susp is
          when 0 =>
             null;
@@ -5516,10 +5573,10 @@ package body Wuffs.Std.Png is
       <<G_Resume_1>>
       goto G_Head_1;
       <<G_Ok>>
-      Self.G_P_42_Tell_Me_More := 0;
+      Self.G_P_45_Tell_Me_More := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_42_Tell_Me_More := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_45_Tell_Me_More := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       Self.G_Active_Coroutine := (if Wuffs.Is_Suspension (G_Status) then 4 else 0);
       <<G_Exit>>
       if Wuffs.Is_Error (G_Status) then
@@ -5568,9 +5625,9 @@ package body Wuffs.Std.Png is
    begin
       G_W_Dst := Wuffs.Base.IO.To_Writer (M => A_Dst_Meta, Data_Length => A_Dst'Length);
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_43_Do_Tell_Me_More;
+      G_Susp := Self.G_P_46_Do_Tell_Me_More;
       if G_Susp /= 0 then
-         V_Zlib_Status := Self.G_S_43_Do_Tell_Me_More_Zlib_Status;
+         V_Zlib_Status := Self.G_S_46_Do_Tell_Me_More_Zlib_Status;
       end if;
       case G_Susp is
          when 0 =>
@@ -5647,7 +5704,7 @@ package body Wuffs.Std.Png is
          if Self.F_Zlib_Is_Dirty then
             Wuffs.Std.Zlib.Initialize (Self.F_Zlib);
             if Self.F_Ignore_Checksum then
-               G_Discard_1 := Wuffs.Std.Zlib.Set_Quirk (Self.F_Zlib, A_Key => 1, A_Value => 1);
+               G_Discard_1 := Wuffs.Std.Zlib.Set_Quirk_U64 (Self.F_Zlib, A_Key => 1, A_Value => 1);
             end if;
          end if;
          Self.F_Zlib_Is_Dirty := True;
@@ -5995,7 +6052,8 @@ package body Wuffs.Std.Png is
          goto G_Done_8;
       end if;
       V_C16 := LATIN_1 (Wuffs.Index (V_C8));
-      if V_C16 /= 0 then
+      if not (V_C16 = 0 or else (V_C8 = 16#0A# and then Self.F_Metadata_Fourcc = 16#4B56_504B#))
+      then
          goto G_Else_41;
       end if;
       G_Status := Error_Bad_Text_Chunk_Not_Latin_1;
@@ -6141,11 +6199,11 @@ package body Wuffs.Std.Png is
          G_Status := Error_Bad_Chunk;
          goto G_Exit;
       end if;
-      Self.G_Scratch_43_Do_Tell_Me_More := 4;
+      Self.G_Scratch_46_Do_Tell_Me_More := 4;
       G_Susp := 16;
       <<G_Resume_16>>
       G_T13 := G_R_Src;
-      Wuffs.Base.IO.Skip (R => G_T13, Scratch => Self.G_Scratch_43_Do_Tell_Me_More, Done => G_T12);
+      Wuffs.Base.IO.Skip (R => G_T13, Scratch => Self.G_Scratch_46_Do_Tell_Me_More, Done => G_T12);
       G_R_Src := G_T13;
       if not G_T12 then
          G_Status := Wuffs.Base.Suspension_Short_Read;
@@ -6160,11 +6218,11 @@ package body Wuffs.Std.Png is
       G_Status := Wuffs.Ok_Status;
       goto G_Ok;
       <<G_Ok>>
-      Self.G_P_43_Do_Tell_Me_More := 0;
+      Self.G_P_46_Do_Tell_Me_More := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_43_Do_Tell_Me_More := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
-      Self.G_S_43_Do_Tell_Me_More_Zlib_Status := V_Zlib_Status;
+      Self.G_P_46_Do_Tell_Me_More := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_S_46_Do_Tell_Me_More_Zlib_Status := V_Zlib_Status;
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Dst_Meta, G_W_Dst);
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);

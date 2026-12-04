@@ -30,7 +30,8 @@ Each *.diff reintroduces one historical bug of
 wuffs/internal/cgen/base/{intconv,floatconv}-submodule*.c into the proved
 Ada (as the Ada equivalent of the old C, nothing else changed), and each
 *.gnatprove.txt is what GNATprove 16.1 then reported, with the project's
-proof switches (--level=2 --steps=100000 --timeout=0, ada/wuffs_common.gpr).
+proof switches (--level=2 --steps=100000 and a 600-second backstop timeout,
+ada/wuffs_common.gpr).
 The unmodified tree proves with "all checks proved".
 
 To reproduce one (from the repository root; the scratch directory must not
@@ -45,7 +46,10 @@ touches) from ada/prove, under "timeout 3600".  Each run takes a few
 minutes: a check that cannot be proved keeps the provers busy up to the
 step limit.  No counterexample was produced for any of the messages below
 ("provers reached step limit", for some checks "step and memory limit").
-The recorded outputs were made on the current tree (December 2026).
+The recorded outputs were made on the current tree (December 2026); the two
+diffs of int_conv were made again after the port of upstream's a698cbde
+(the "0d" and "0x" prefixes made opt-in), and GNATprove's output did not
+change.
 
 The table says which reintroduced bugs GNATprove flags: the run-time
 errors, and the wrong results only where a contract states the result.
@@ -78,7 +82,8 @@ The files, one diff and one output per bug:
     "if (options & ALLOW_MULTIPLE_LEADING_ZEROES) goto decimal;", and
     decimal: read *p++ with p == q, one byte past the slice.  The diff
     removes the two "return Bad_Argument;" that the fix added, so control
-    falls through in the same way.  GNATprove:
+    falls through in the same way (since a698cbde the prefix tests also
+    need the prefix's option, which the diff leaves as it is).  GNATprove:
 
         medium: precondition might fail
         --> wuffs-base-strconv-int_conv.adb:165:20

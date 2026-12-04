@@ -1697,17 +1697,29 @@ func TestCheckCalls(tt *testing.T) {
 	}
 }
 
-// Every public function checks, before anything else, that no array argument
-// lies in the receiver, and every tagged type has the do-nothing Put_Image.
+// Every public function checks, before anything else, that every array
+// argument has usable bounds and that none lies in the receiver, and every
+// tagged type has the do-nothing Put_Image.
 func TestEntryChecks(tt *testing.T) {
 	src := `
 		pub struct bar? implements base.hasher_u32(
 			x : base.u32,
 		)
 		pub func bar.get_quirk(key: base.u32) base.u64 {
-			return 0
+			return this.get_quirk_u64(key: args.key)
 		}
 		pub func bar.set_quirk!(key: base.u32, value: base.u64) base.status {
+			var status : base.status
+			status = this.set_quirk_u64!(key: args.key, value: args.value)
+			return status
+		}
+		pub func bar.get_quirk_u64(key: base.u32) base.u64 {
+			return 0
+		}
+		pub func bar.set_quirk_u64!(key: base.u32, value: base.u64) base.status {
+			return base."#unsupported option"
+		}
+		pub func bar.set_quirk_bytes!(key: base.u32, value: roslice base.u8) base.status {
 			return base."#unsupported option"
 		}
 		pub func bar.update!(x: roslice base.u8) {
@@ -1725,11 +1737,30 @@ func TestEntryChecks(tt *testing.T) {
 		tt.Fatal(err)
 	}
 	body := string(out.Body)
-	if n := strings.Count(body, "Wuffs.Runtime.Shares_Storage (A => A_X, Address => Self'Address,"); n != 2 {
+	if n := strings.Count(body, "not Wuffs.Runtime.Valid_Bounds (A_X)\n           or else Wuffs.Runtime.Shares_Storage\n                     (A => A_X,\n"); n != 2 {
 		tt.Errorf("%d receiver-overlap checks, want 2:\n%s", n, body)
 	}
 	if !strings.Contains(body, "Self.Magic := Wuffs.Runtime.Magic_Disabled;\n         return 0;") {
 		tt.Errorf("update_u32 does not disable and return zero:\n%s", body)
+	}
+	// set_quirk_bytes (upstream's 07f7d44e): its value, a caller-supplied
+	// read-only slice, is checked like any other array argument, although
+	// the function never reads it; a failed check disables the object and
+	// returns "#bad argument".
+	if n := strings.Count(body, "not Wuffs.Runtime.Valid_Bounds (A_Value)\n           or else Wuffs.Runtime.Shares_Storage\n                     (A => A_Value,\n"); n != 1 {
+		tt.Errorf("%d receiver-overlap checks of set_quirk_bytes's value, want 1:\n%s", n, body)
+	}
+	if !strings.Contains(body, "Self.Magic := Wuffs.Runtime.Magic_Disabled;\n         return Wuffs.Base.Error_Bad_Argument;") {
+		tt.Errorf("set_quirk_bytes does not disable and return \"#bad argument\":\n%s", body)
+	}
+	for _, want := range []string{
+		"overriding function Get_Quirk_U64 (Self : Bar; A_Key : Wuffs.U32) return Wuffs.U64;",
+		"overriding function Set_Quirk_U64\n     (Self : in out Bar; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;",
+		"overriding function Set_Quirk_Bytes\n     (Self : in out Bar; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status;",
+	} {
+		if !strings.Contains(string(out.Spec), want) {
+			tt.Errorf("spec lacks %q:\n%s", want, out.Spec)
+		}
 	}
 	if !strings.Contains(string(out.Spec), "with Put_Image => G_Put_Image;") {
 		tt.Errorf("no Put_Image aspect:\n%s", out.Spec)
@@ -1748,6 +1779,15 @@ func TestTokenWriter(tt *testing.T) {
 			return 0
 		}
 		pub func foo.set_quirk!(key: base.u32, value: base.u64) base.status {
+			return ok
+		}
+		pub func foo.get_quirk_u64(key: base.u32) base.u64 {
+			return 0
+		}
+		pub func foo.set_quirk_u64!(key: base.u32, value: base.u64) base.status {
+			return ok
+		}
+		pub func foo.set_quirk_bytes!(key: base.u32, value: roslice base.u8) base.status {
 			return ok
 		}
 		pub func foo.workbuf_len() base.range_ii_u64 {
@@ -1782,7 +1822,9 @@ func TestTokenWriter(tt *testing.T) {
 		"A_Dst_Meta : in out Wuffs.Base.Tokens.Token_Buffer_Meta;",
 		"G_TW_Dst : Wuffs.Base.Tokens.Token_Writer;",
 		"G_TW_Dst := Wuffs.Base.Tokens.To_Writer (M => A_Dst_Meta, Data_Length => A_Dst'Length);",
-		"Wuffs.Runtime.Shares_Storage (A => A_Dst,",
+		"not Wuffs.Runtime.Valid_Bounds (A_Dst)",
+		"Wuffs.Runtime.Shares_Storage\n",
+		"(A => A_Dst,\n",
 		"not Wuffs.Runtime.Valid_Token_Buffer (A_Dst, A_Dst_Meta)",
 		"Wuffs.Runtime.Tokens_Share_Storage (Tokens => A_Dst, B => A_Src)",
 		"Wuffs.Runtime.Tokens_Share_Storage (Tokens => A_Dst, B => A_Workbuf)",

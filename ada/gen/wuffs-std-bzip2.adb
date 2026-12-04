@@ -194,27 +194,27 @@ package body Wuffs.Std.Bzip2 is
       for G_I0 in Self.F_Bwt'Range loop
          Self.F_Bwt (G_I0) := 0;
       end loop;
-      Self.G_P_5_Transform_Io := 0;
-      Self.G_P_6_Do_Transform_Io := 0;
-      Self.G_S_6_Do_Transform_Io_I := 0;
-      Self.G_S_6_Do_Transform_Io_Tag := 0;
-      Self.G_S_6_Do_Transform_Io_Final_Checksum_Want := 0;
-      Self.G_P_7_Prepare_Block := 0;
-      Self.G_S_7_Prepare_Block_I := 0;
-      Self.G_S_7_Prepare_Block_Selector := 0;
-      Self.G_P_8_Read_Code_Lengths := 0;
-      Self.G_S_8_Read_Code_Lengths_I := 0;
-      Self.G_S_8_Read_Code_Lengths_Code_Length := 0;
-      Self.G_P_13_Flush_Slow := 0;
-      Self.G_Scratch_13_Flush_Slow := 0;
-      Self.G_S_13_Flush_Slow_Flush_Pointer := 0;
-      Self.G_S_13_Flush_Slow_Flush_Repeat_Count := 0;
-      Self.G_S_13_Flush_Slow_Flush_Prev := 0;
-      Self.G_S_13_Flush_Slow_Block_Checksum_Have := 0;
-      Self.G_S_13_Flush_Slow_Block_Size := 0;
-      Self.G_S_13_Flush_Slow_Curr := 0;
-      Self.G_P_15_Decode_Huffman_Slow := 0;
-      Self.G_S_15_Decode_Huffman_Slow_Node_Index := 0;
+      Self.G_P_8_Transform_Io := 0;
+      Self.G_P_9_Do_Transform_Io := 0;
+      Self.G_S_9_Do_Transform_Io_I := 0;
+      Self.G_S_9_Do_Transform_Io_Tag := 0;
+      Self.G_S_9_Do_Transform_Io_Final_Checksum_Want := 0;
+      Self.G_P_10_Prepare_Block := 0;
+      Self.G_S_10_Prepare_Block_I := 0;
+      Self.G_S_10_Prepare_Block_Selector := 0;
+      Self.G_P_11_Read_Code_Lengths := 0;
+      Self.G_S_11_Read_Code_Lengths_I := 0;
+      Self.G_S_11_Read_Code_Lengths_Code_Length := 0;
+      Self.G_P_16_Flush_Slow := 0;
+      Self.G_Scratch_16_Flush_Slow := 0;
+      Self.G_S_16_Flush_Slow_Flush_Pointer := 0;
+      Self.G_S_16_Flush_Slow_Flush_Repeat_Count := 0;
+      Self.G_S_16_Flush_Slow_Flush_Prev := 0;
+      Self.G_S_16_Flush_Slow_Block_Checksum_Have := 0;
+      Self.G_S_16_Flush_Slow_Block_Size := 0;
+      Self.G_S_16_Flush_Slow_Curr := 0;
+      Self.G_P_18_Decode_Huffman_Slow := 0;
+      Self.G_S_18_Decode_Huffman_Slow_Node_Index := 0;
       Self.Magic := Wuffs.Runtime.Magic_Initialized;
    end Initialize;
 
@@ -286,13 +286,38 @@ package body Wuffs.Std.Bzip2 is
       then
          return 0;
       end if;
+      return Get_Quirk_U64 (Self, A_Key);
+   end Get_Quirk;
+
+   overriding function Set_Quirk
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
+   is
+      V_Status : Wuffs.Status := Wuffs.Ok_Status;
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
+         return
+           (if Self.Magic = Wuffs.Runtime.Magic_Disabled
+            then Wuffs.Base.Error_Disabled_By_Previous_Error
+            else Wuffs.Base.Error_Initialize_Not_Called);
+      end if;
+      V_Status := Set_Quirk_U64 (Self, A_Key => A_Key, A_Value => A_Value);
+      return Wuffs.Base.Ensure_Not_A_Suspension (V_Status);
+   end Set_Quirk;
+
+   overriding function Get_Quirk_U64 (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64 is
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized
+           and then Self.Magic /= Wuffs.Runtime.Magic_Disabled
+      then
+         return 0;
+      end if;
       if A_Key = 1 and then Self.F_Ignore_Checksum then
          return 1;
       end if;
       return 0;
-   end Get_Quirk;
+   end Get_Quirk_U64;
 
-   overriding function Set_Quirk
+   overriding function Set_Quirk_U64
      (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
    is
    begin
@@ -307,7 +332,30 @@ package body Wuffs.Std.Bzip2 is
          return Wuffs.Ok_Status;
       end if;
       return Wuffs.Base.Error_Unsupported_Option;
-   end Set_Quirk;
+   end Set_Quirk_U64;
+
+   overriding function Set_Quirk_Bytes
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status
+   is
+      pragma Unreferenced (A_Key);
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
+         return
+           (if Self.Magic = Wuffs.Runtime.Magic_Disabled
+            then Wuffs.Base.Error_Disabled_By_Previous_Error
+            else Wuffs.Base.Error_Initialize_Not_Called);
+      end if;
+      if not Wuffs.Runtime.Valid_Bounds (A_Value)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Value,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
+      then
+         Self.Magic := Wuffs.Runtime.Magic_Disabled;
+         return Wuffs.Base.Error_Bad_Argument;
+      end if;
+      return Wuffs.Base.Error_Unsupported_Option;
+   end Set_Quirk_Bytes;
 
    overriding function Dst_History_Retain_Length
      (Self : Decoder) return Wuffs.Base.Ints.Optional_U63
@@ -352,13 +400,17 @@ package body Wuffs.Std.Bzip2 is
             then Wuffs.Base.Error_Disabled_By_Previous_Error
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
-      if Wuffs.Runtime.Shares_Storage (A => A_Dst,
-                                       Address => Self'Address,
-                                       Size_In_Bits => Self'Size)
+      if not Wuffs.Runtime.Valid_Bounds (A_Dst)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Dst,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Src)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Src,
                       Address => Self'Address,
                       Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Workbuf)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Workbuf,
                       Address => Self'Address,
@@ -374,7 +426,7 @@ package body Wuffs.Std.Bzip2 is
          return Wuffs.Base.Error_Interleaved_Coroutine_Calls;
       end if;
       Self.G_Active_Coroutine := 0;
-      G_Susp := Self.G_P_5_Transform_Io;
+      G_Susp := Self.G_P_8_Transform_Io;
       case G_Susp is
          when 0 =>
             null;
@@ -406,10 +458,10 @@ package body Wuffs.Std.Bzip2 is
       <<G_Resume_1>>
       goto G_Head_1;
       <<G_Ok>>
-      Self.G_P_5_Transform_Io := 0;
+      Self.G_P_8_Transform_Io := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_5_Transform_Io := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_8_Transform_Io := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       Self.G_Active_Coroutine := (if Wuffs.Is_Suspension (G_Status) then 1 else 0);
       <<G_Exit>>
       if Wuffs.Is_Error (G_Status) then
@@ -444,11 +496,11 @@ package body Wuffs.Std.Bzip2 is
       G_T6 : Wuffs.U8;
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_6_Do_Transform_Io;
+      G_Susp := Self.G_P_9_Do_Transform_Io;
       if G_Susp /= 0 then
-         V_I := Self.G_S_6_Do_Transform_Io_I;
-         V_Tag := Self.G_S_6_Do_Transform_Io_Tag;
-         V_Final_Checksum_Want := Self.G_S_6_Do_Transform_Io_Final_Checksum_Want;
+         V_I := Self.G_S_9_Do_Transform_Io_I;
+         V_Tag := Self.G_S_9_Do_Transform_Io_Tag;
+         V_Final_Checksum_Want := Self.G_S_9_Do_Transform_Io_Final_Checksum_Want;
       end if;
       case G_Susp is
          when 0 =>
@@ -681,13 +733,13 @@ package body Wuffs.Std.Bzip2 is
          G_Status := Error_Bad_Checksum;
          goto G_Exit;
       end if;
-      Self.G_P_6_Do_Transform_Io := 0;
+      Self.G_P_9_Do_Transform_Io := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_6_Do_Transform_Io := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
-      Self.G_S_6_Do_Transform_Io_I := V_I;
-      Self.G_S_6_Do_Transform_Io_Tag := V_Tag;
-      Self.G_S_6_Do_Transform_Io_Final_Checksum_Want := V_Final_Checksum_Want;
+      Self.G_P_9_Do_Transform_Io := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_S_9_Do_Transform_Io_I := V_I;
+      Self.G_S_9_Do_Transform_Io_Tag := V_Tag;
+      Self.G_S_9_Do_Transform_Io_Final_Checksum_Want := V_Final_Checksum_Want;
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -721,10 +773,10 @@ package body Wuffs.Std.Bzip2 is
       pragma Warnings (Off, G_T9);
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_7_Prepare_Block;
+      G_Susp := Self.G_P_10_Prepare_Block;
       if G_Susp /= 0 then
-         V_I := Self.G_S_7_Prepare_Block_I;
-         V_Selector := Self.G_S_7_Prepare_Block_Selector;
+         V_I := Self.G_S_10_Prepare_Block_I;
+         V_Selector := Self.G_S_10_Prepare_Block_Selector;
       end if;
       case G_Susp is
          when 0 =>
@@ -1125,12 +1177,12 @@ package body Wuffs.Std.Bzip2 is
          Self.F_Letter_Counts (Wuffs.Index (V_I)) := 0;
          V_I := V_I + 1;
       end loop;
-      Self.G_P_7_Prepare_Block := 0;
+      Self.G_P_10_Prepare_Block := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_7_Prepare_Block := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
-      Self.G_S_7_Prepare_Block_I := V_I;
-      Self.G_S_7_Prepare_Block_Selector := V_Selector;
+      Self.G_P_10_Prepare_Block := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_S_10_Prepare_Block_I := V_I;
+      Self.G_S_10_Prepare_Block_Selector := V_Selector;
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -1153,10 +1205,10 @@ package body Wuffs.Std.Bzip2 is
       G_T3 : Wuffs.U8;
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_8_Read_Code_Lengths;
+      G_Susp := Self.G_P_11_Read_Code_Lengths;
       if G_Susp /= 0 then
-         V_I := Self.G_S_8_Read_Code_Lengths_I;
-         V_Code_Length := Self.G_S_8_Read_Code_Lengths_Code_Length;
+         V_I := Self.G_S_11_Read_Code_Lengths_I;
+         V_Code_Length := Self.G_S_11_Read_Code_Lengths_Code_Length;
       end if;
       case G_Susp is
          when 0 =>
@@ -1287,12 +1339,12 @@ package body Wuffs.Std.Bzip2 is
       V_I := V_I + 1;
       goto G_Head_5;
       <<G_Done_6>>
-      Self.G_P_8_Read_Code_Lengths := 0;
+      Self.G_P_11_Read_Code_Lengths := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_8_Read_Code_Lengths := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
-      Self.G_S_8_Read_Code_Lengths_I := V_I;
-      Self.G_S_8_Read_Code_Lengths_Code_Length := V_Code_Length;
+      Self.G_P_11_Read_Code_Lengths := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_S_11_Read_Code_Lengths_I := V_I;
+      Self.G_S_11_Read_Code_Lengths_Code_Length := V_Code_Length;
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -1579,14 +1631,14 @@ package body Wuffs.Std.Bzip2 is
       G_Susp : Wuffs.U32;
    begin
       G_W_Dst := Wuffs.Base.IO.To_Writer (M => A_Dst_Meta, Data_Length => A_Dst'Length);
-      G_Susp := Self.G_P_13_Flush_Slow;
+      G_Susp := Self.G_P_16_Flush_Slow;
       if G_Susp /= 0 then
-         V_Flush_Pointer := Self.G_S_13_Flush_Slow_Flush_Pointer;
-         V_Flush_Repeat_Count := Self.G_S_13_Flush_Slow_Flush_Repeat_Count;
-         V_Flush_Prev := Self.G_S_13_Flush_Slow_Flush_Prev;
-         V_Block_Checksum_Have := Self.G_S_13_Flush_Slow_Block_Checksum_Have;
-         V_Block_Size := Self.G_S_13_Flush_Slow_Block_Size;
-         V_Curr := Self.G_S_13_Flush_Slow_Curr;
+         V_Flush_Pointer := Self.G_S_16_Flush_Slow_Flush_Pointer;
+         V_Flush_Repeat_Count := Self.G_S_16_Flush_Slow_Flush_Repeat_Count;
+         V_Flush_Prev := Self.G_S_16_Flush_Slow_Flush_Prev;
+         V_Block_Checksum_Have := Self.G_S_16_Flush_Slow_Block_Checksum_Have;
+         V_Block_Size := Self.G_S_16_Flush_Slow_Block_Size;
+         V_Curr := Self.G_S_16_Flush_Slow_Curr;
       end if;
       case G_Susp is
          when 0 =>
@@ -1604,7 +1656,7 @@ package body Wuffs.Std.Bzip2 is
       V_Block_Checksum_Have := Self.F_Block_Checksum_Have;
       V_Block_Size := Self.F_Block_Size;
       <<G_Head_1>>
-      if not (V_Block_Size > 0 and then not (Self.G_P_13_Flush_Slow /= 0)) then
+      if not (V_Block_Size > 0 and then not (Self.G_P_16_Flush_Slow /= 0)) then
          goto G_Done_2;
       end if;
       if V_Flush_Repeat_Count >= 4 then
@@ -1622,7 +1674,7 @@ package body Wuffs.Std.Bzip2 is
         REV_CRC32_TABLE (Wuffs.Index (Wuffs.U8 (Interfaces.Shift_Right (V_Block_Checksum_Have, 24))
                                         xor V_Curr))
           xor Interfaces.Shift_Left (V_Block_Checksum_Have, 8);
-      Self.G_Scratch_13_Flush_Slow := Wuffs.U64 (V_Curr);
+      Self.G_Scratch_16_Flush_Slow := Wuffs.U64 (V_Curr);
       G_Susp := 1;
       <<G_Resume_1>>
       if Wuffs.Base.IO.Length (G_W_Dst) = 0 then
@@ -1631,7 +1683,7 @@ package body Wuffs.Std.Bzip2 is
       end if;
       Wuffs.Base.IO.Write_U8_Fast (Data => A_Dst,
                                    W => G_W_Dst,
-                                   V => Wuffs.U8 (Self.G_Scratch_13_Flush_Slow and 16#FF#));
+                                   V => Wuffs.U8 (Self.G_Scratch_16_Flush_Slow and 16#FF#));
       V_Flush_Prev := V_Curr;
       V_Block_Size := V_Block_Size - 1;
       goto G_Fi_3;
@@ -1651,7 +1703,7 @@ package body Wuffs.Std.Bzip2 is
         REV_CRC32_TABLE (Wuffs.Index (Wuffs.U8 (Interfaces.Shift_Right (V_Block_Checksum_Have, 24))
                                         xor V_Flush_Prev))
           xor Interfaces.Shift_Left (V_Block_Checksum_Have, 8);
-      Self.G_Scratch_13_Flush_Slow := Wuffs.U64 (V_Flush_Prev);
+      Self.G_Scratch_16_Flush_Slow := Wuffs.U64 (V_Flush_Prev);
       G_Susp := 2;
       <<G_Resume_2>>
       if Wuffs.Base.IO.Length (G_W_Dst) = 0 then
@@ -1660,7 +1712,7 @@ package body Wuffs.Std.Bzip2 is
       end if;
       Wuffs.Base.IO.Write_U8_Fast (Data => A_Dst,
                                    W => G_W_Dst,
-                                   V => Wuffs.U8 (Self.G_Scratch_13_Flush_Slow and 16#FF#));
+                                   V => Wuffs.U8 (Self.G_Scratch_16_Flush_Slow and 16#FF#));
       V_Flush_Repeat_Count := V_Flush_Repeat_Count - 1;
       goto G_Head_5;
       <<G_Done_6>>
@@ -1681,16 +1733,16 @@ package body Wuffs.Std.Bzip2 is
       if V_Block_Size <= 900000 then
          Self.F_Block_Size := V_Block_Size;
       end if;
-      Self.G_P_13_Flush_Slow := 0;
+      Self.G_P_16_Flush_Slow := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_13_Flush_Slow := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
-      Self.G_S_13_Flush_Slow_Flush_Pointer := V_Flush_Pointer;
-      Self.G_S_13_Flush_Slow_Flush_Repeat_Count := V_Flush_Repeat_Count;
-      Self.G_S_13_Flush_Slow_Flush_Prev := V_Flush_Prev;
-      Self.G_S_13_Flush_Slow_Block_Checksum_Have := V_Block_Checksum_Have;
-      Self.G_S_13_Flush_Slow_Block_Size := V_Block_Size;
-      Self.G_S_13_Flush_Slow_Curr := V_Curr;
+      Self.G_P_16_Flush_Slow := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_S_16_Flush_Slow_Flush_Pointer := V_Flush_Pointer;
+      Self.G_S_16_Flush_Slow_Flush_Repeat_Count := V_Flush_Repeat_Count;
+      Self.G_S_16_Flush_Slow_Flush_Prev := V_Flush_Prev;
+      Self.G_S_16_Flush_Slow_Block_Checksum_Have := V_Block_Checksum_Have;
+      Self.G_S_16_Flush_Slow_Block_Size := V_Block_Size;
+      Self.G_S_16_Flush_Slow_Curr := V_Curr;
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Dst_Meta, G_W_Dst);
       return G_Status;
@@ -1861,9 +1913,9 @@ package body Wuffs.Std.Bzip2 is
       pragma Warnings (Off, G_T2);
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_15_Decode_Huffman_Slow;
+      G_Susp := Self.G_P_18_Decode_Huffman_Slow;
       if G_Susp /= 0 then
-         V_Node_Index := Self.G_S_15_Decode_Huffman_Slow_Node_Index;
+         V_Node_Index := Self.G_S_18_Decode_Huffman_Slow_Node_Index;
       end if;
       case G_Susp is
          when 0 =>
@@ -1874,7 +1926,7 @@ package body Wuffs.Std.Bzip2 is
             goto G_Suspend;
       end case;
       <<G_Head_1>>
-      if Self.G_P_15_Decode_Huffman_Slow /= 0 then
+      if Self.G_P_18_Decode_Huffman_Slow /= 0 then
          goto G_Done_2;
       end if;
       if Self.F_Decode_Huffman_Ticks > 0 then
@@ -1985,11 +2037,11 @@ package body Wuffs.Std.Bzip2 is
       <<G_Done_4>>
       goto G_Head_1;
       <<G_Done_2>>
-      Self.G_P_15_Decode_Huffman_Slow := 0;
+      Self.G_P_18_Decode_Huffman_Slow := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_15_Decode_Huffman_Slow := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
-      Self.G_S_15_Decode_Huffman_Slow_Node_Index := V_Node_Index;
+      Self.G_P_18_Decode_Huffman_Slow := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_S_18_Decode_Huffman_Slow_Node_Index := V_Node_Index;
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;

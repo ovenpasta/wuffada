@@ -3,10 +3,13 @@
 --  come from Go's strconv and from hand calculation.  Do not edit.
 
 with Wuffs;
+with Wuffs.Base.Strconv;
 
 package Upstream_Cases is
 
    use Wuffs;
+   use Wuffs.Base.Strconv;
+   use type Wuffs.U32;
 
    --  test_wuffs_strconv_parse_number_f64_regular (ALLOW_UNDERSCORES): Ok
    --  False means "must fail".
@@ -166,7 +169,11 @@ package Upstream_Cases is
       (False, 16#0000000000000000#),
       (False, 16#0000000000000000#)];
 
-   --  test_wuffs_strconv_parse_number_u64 (ALLOW_UNDERSCORES).
+   --  test_wuffs_strconv_parse_number_u64, with the options it passes.
+   U64_Options : constant U32 :=
+     Parse_Number_XXX_Allow_Underscores
+     or Parse_Number_IXX_Allow_0D_Prefix
+     or Parse_Number_IXX_Allow_0X_Prefix;
    U64_Str_Count : constant := 58;
    U64_Str_Data : constant String :=
      "00_0d00x000_0__0__0x4A0x__4_B_12312_4_1__2________5_0d5000D_"
@@ -243,7 +250,10 @@ package Upstream_Cases is
       (False, 16#0000000000000000#),
       (False, 16#0000000000000000#)];
 
-   --  test_wuffs_strconv_parse_number_i64 (ALLOW_UNDERSCORES).
+   --  test_wuffs_strconv_parse_number_i64, with the options it passes.
+   I64_Options : constant U32 :=
+     Parse_Number_XXX_Allow_Underscores
+     or Parse_Number_IXX_Allow_0X_Prefix;
    I64_Str_Count : constant := 21;
    I64_Str_Data : constant String :=
      "+0-00+300+92233720368547758079223372036854775807-2_-_0x_AB-9"

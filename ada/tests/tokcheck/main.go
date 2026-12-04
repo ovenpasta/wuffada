@@ -163,7 +163,7 @@ func main() {
 		counts["cases"], counts["jsonref"], counts["jsonvalid"], counts["cborref"], counts["cborvalid"],
 		counts["golden"])
 	for _, k := range sortedKeys(notes) {
-		if strings.HasPrefix(k, "upstream") {
+		if strings.HasPrefix(k, "std/cbor") {
 			fmt.Printf("tokcheck: %s: %d cases\n", k, notes[k])
 		} else {
 			fmt.Printf("tokcheck: as expected, std/json rejects what Go accepts: %s: %d cases\n", k, notes[k])
@@ -468,24 +468,17 @@ func checkCBOR(r *result) {
 	counts["cborref"]++
 	w := &walker{src: r.src}
 	err := w.item(0, false)
+	// Two cases that upstream std/cbor got wrong until 578af8dc, and that
+	// this walker used to imitate or skip, are now compared like any other
+	// input: an empty chunk inside an indefinite-length string (09cd33da,
+	// PR #295) and an empty array or map whose zero length is not inline,
+	// as in 98 00 (c3876f91, PR #292). Counted, to show that the corpus
+	// has them.
 	if w.sawEmptyChunk {
-		// Upstream std/cbor (decode_cbor.wuffs, major types 2 and 3) takes
-		// an empty definite-length chunk inside an indefinite-length string
-		// for the end of a string item, and goes on from there in a way
-		// that is not worth imitating here. The trace comparison with
-		// upstream's C covers these cases.
-		notes["upstream std/cbor: an empty chunk inside an indefinite-length string (not compared)"]++
-		return
+		notes["std/cbor: an empty chunk inside an indefinite-length string (compared)"]++
 	}
 	if w.sawZeroLength {
-		// Upstream std/cbor (major types 4 and 5) tests c_minor == 0, not the
-		// length, for an empty container: an array or map whose zero length
-		// is encoded in 1, 2, 4 or 8 bytes (98 00, B9 00 00, ...) is taken
-		// for an indefinite-length one, which a break code closes. Compare
-		// with a walk that does the same.
-		notes["upstream std/cbor: a zero-length array or map whose length is not inline is indefinite-length"]++
-		w = &walker{src: r.src, zeroLengthIsIndefinite: true}
-		err = w.item(0, false)
+		notes["std/cbor: an empty array or map whose zero length is not inline (compared)"]++
 	}
 	wuffsOK := r.category == 0
 	if wuffsOK != (err == nil) {
@@ -526,11 +519,10 @@ type walker struct {
 	pos int
 	out []string
 
-	// What it has seen that upstream std/cbor does not handle per RFC 8949
-	// (see checkCBOR), and whether to imitate upstream for the second.
-	sawEmptyChunk          bool
-	sawZeroLength          bool
-	zeroLengthIsIndefinite bool
+	// What it has seen that upstream std/cbor handled wrongly before
+	// 578af8dc (see checkCBOR).
+	sawEmptyChunk bool
+	sawZeroLength bool
 }
 
 var errBreak = errors.New("break")
@@ -581,10 +573,6 @@ func (w *walker) item(depth int, breakOK bool) error {
 		if ai >= 24 && ai <= 27 && w.pos+(1<<(ai-24)) <= len(w.src) &&
 			allZero(w.src[w.pos:w.pos+(1<<(ai-24))]) {
 			w.sawZeroLength = true
-			if w.zeroLengthIsIndefinite {
-				w.pos += 1 << (ai - 24)
-				ai = 31
-			}
 		}
 	}
 	if ai == 31 {

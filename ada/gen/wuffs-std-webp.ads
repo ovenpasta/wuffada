@@ -97,6 +97,17 @@ package Wuffs.Std.Webp with Preelaborate is
    overriding function Set_Quirk
      (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
 
+   --  Wuffs: func decoder.get_quirk_u64
+   overriding function Get_Quirk_U64 (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64;
+
+   --  Wuffs: func decoder.set_quirk_u64
+   overriding function Set_Quirk_U64
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
+
+   --  Wuffs: func decoder.set_quirk_bytes
+   overriding function Set_Quirk_Bytes
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status;
+
    --  Wuffs: func decoder.decode_image_config
    overriding function Decode_Image_Config
      (Self : in out Decoder;
@@ -375,27 +386,27 @@ private
       G_P_25_Decode_Hg_Table : Wuffs.U32 := 0;
       G_S_25_Decode_Hg_Table_Tile_Size_Log2 : G_U32_Range_0_9 := 0;
       G_P_26_Decode_Pixels : Wuffs.U32 := 0;
-      G_P_30_Decode_Image_Config : Wuffs.U32 := 0;
-      G_Scratch_31_Do_Decode_Image_Config : Wuffs.U64 := 0;
-      G_P_31_Do_Decode_Image_Config : Wuffs.U32 := 0;
-      G_Scratch_32_Do_Decode_Image_Config_Limited : Wuffs.U64 := 0;
-      G_P_32_Do_Decode_Image_Config_Limited : Wuffs.U32 := 0;
-      G_Scratch_33_Do_Decode_Image_Config_Limited_Anim : Wuffs.U64 := 0;
-      G_P_33_Do_Decode_Image_Config_Limited_Anim : Wuffs.U32 := 0;
-      G_Scratch_34_Do_Decode_Image_Config_Limited_Vp8l : Wuffs.U64 := 0;
-      G_P_34_Do_Decode_Image_Config_Limited_Vp8l : Wuffs.U32 := 0;
-      G_Scratch_35_Do_Decode_Image_Config_Limited_Vp8x : Wuffs.U64 := 0;
-      G_P_35_Do_Decode_Image_Config_Limited_Vp8x : Wuffs.U32 := 0;
-      G_P_36_Decode_Frame_Config : Wuffs.U32 := 0;
-      G_P_37_Do_Decode_Frame_Config : Wuffs.U32 := 0;
-      G_Scratch_38_Decode_Anmf_Header : Wuffs.U64 := 0;
-      G_P_38_Decode_Anmf_Header : Wuffs.U32 := 0;
-      G_S_38_Decode_Anmf_Header_X0 : G_U32_Range_0_16382 := 0;
-      G_S_38_Decode_Anmf_Header_Y0 : G_U32_Range_0_16382 := 0;
-      G_S_38_Decode_Anmf_Header_W : G_U32_Range_0_16384 := 0;
-      G_P_39_Decode_Frame : Wuffs.U32 := 0;
-      G_Scratch_40_Do_Decode_Frame : Wuffs.U64 := 0;
-      G_P_40_Do_Decode_Frame : Wuffs.U32 := 0;
+      G_P_33_Decode_Image_Config : Wuffs.U32 := 0;
+      G_Scratch_34_Do_Decode_Image_Config : Wuffs.U64 := 0;
+      G_P_34_Do_Decode_Image_Config : Wuffs.U32 := 0;
+      G_Scratch_35_Do_Decode_Image_Config_Limited : Wuffs.U64 := 0;
+      G_P_35_Do_Decode_Image_Config_Limited : Wuffs.U32 := 0;
+      G_Scratch_36_Do_Decode_Image_Config_Limited_Anim : Wuffs.U64 := 0;
+      G_P_36_Do_Decode_Image_Config_Limited_Anim : Wuffs.U32 := 0;
+      G_Scratch_37_Do_Decode_Image_Config_Limited_Vp8l : Wuffs.U64 := 0;
+      G_P_37_Do_Decode_Image_Config_Limited_Vp8l : Wuffs.U32 := 0;
+      G_Scratch_38_Do_Decode_Image_Config_Limited_Vp8x : Wuffs.U64 := 0;
+      G_P_38_Do_Decode_Image_Config_Limited_Vp8x : Wuffs.U32 := 0;
+      G_P_39_Decode_Frame_Config : Wuffs.U32 := 0;
+      G_P_40_Do_Decode_Frame_Config : Wuffs.U32 := 0;
+      G_Scratch_41_Decode_Anmf_Header : Wuffs.U64 := 0;
+      G_P_41_Decode_Anmf_Header : Wuffs.U32 := 0;
+      G_S_41_Decode_Anmf_Header_X0 : G_U32_Range_0_16382 := 0;
+      G_S_41_Decode_Anmf_Header_Y0 : G_U32_Range_0_16382 := 0;
+      G_S_41_Decode_Anmf_Header_W : G_U32_Range_0_16384 := 0;
+      G_P_42_Decode_Frame : Wuffs.U32 := 0;
+      G_Scratch_43_Do_Decode_Frame : Wuffs.U64 := 0;
+      G_P_43_Do_Decode_Frame : Wuffs.U32 := 0;
    end record
    with Put_Image => G_Put_Image;
 

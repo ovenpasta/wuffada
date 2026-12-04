@@ -16,7 +16,7 @@ Two halves:
    Ada subtypes, assertions and contracts.
 
 Wuffs is our fork `ovenpasta/wuffs` (branch `wuffada`: upstream
-`google/wuffs@a87f0bb` plus decoder fixes and features written in the Wuffs
+`google/wuffs@578af8d` plus decoder fixes and features written in the Wuffs
 language, in upstream's style so that they can be offered back). The commit
 is `WUFFS_COMMIT` in `.github/workflows/*.yml`; a checkout lives in `./wuffs/`
 (git-ignored), and `go.mod` replaces `github.com/google/wuffs` with the fork
@@ -124,6 +124,16 @@ establishes the preconditions from its own checked entry tests.
 arguments whose fields hold values of their subtypes. In the release profile
 nothing enforces subtype ranges, so the shell validates every caller-supplied
 record field (`'Valid`) before the proved code sees it.
+
+**Array bounds.** An empty Ada array may have any `'First`. Every public
+entry of generated code rejects (bad argument, object disabled) an array
+argument that is empty with `'First` outside `0 .. Wuffs.Index'Last + 1`
+(`Wuffs.Runtime.Valid_Bounds`); slice handles keep `First` in that range
+(`Slice_First`), one past the last element being allowed as a C pointer is.
+Every empty array a caller would write naturally (`X (1 .. 0)`, `[]`,
+`X (X'Last + 1 .. X'Last)`) is accepted. This is stricter than C, which has
+no such arrays; the alternative, substituting a canonical empty array, would
+have to be applied at every use of the argument's bounds in generated code.
 
 **Index conventions.** `Wuffs.Index` is capped at 2**62 - 1 so the sum of two
 indices fits `Wuffs.Offset`. Generated calls into base/runtime subprograms
@@ -278,9 +288,9 @@ From the review of generator milestone 4a; none affects generated `std` code.
   tables from non-destination memory, token readers, and an extended-token
   write whose `value_extension` is a constant below 2**32 (upstream's C
   computes that case in 32 bits).
-* CBOR: two upstream behaviours are reproduced as they are: an array or map
-  whose zero length is not inline is treated as indefinite-length, and an
-  empty chunk inside an indefinite-length string ends the item early.
+* Quirks: `Set_Quirk_U64`, `Get_Quirk_U64` and `Set_Quirk_Bytes` are the
+  methods; `Set_Quirk` and `Get_Quirk` remain as upstream's deprecated
+  wrappers. No std package accepts a bytes quirk yet.
 * JSON/CBOR: the decoders make no progress below their minimum buffer sizes
   (json: 100 source bytes; cbor: 9 source bytes and 2 tokens), as upstream.
 * Mutation tests: `python3 ada/tests/mutants.py check` (run by `test.sh`)
@@ -307,7 +317,8 @@ From the review of generator milestone 4a; none affects generated `std` code.
   zeroes allowed gives wrong doubles; `.0` is rejected; right alignment is
   ignored for Inf and NaN). Not proved: the fallback's left-shift loop has
   one exit the C lacks, for a state (no digits left) argued unreachable, in
-  which the C would not terminate. Three test mutants (F07, F14, R07b) are
+  which the C would not terminate. The integer parsers accept `0d` and `0x`
+  prefixes only with the options that allow them. Three test mutants (F07, F14, R07b) are
   argued equivalent, not proved so.
 * Proofs: the step limit does not bound every prover. CVC5 has been seen to
   overrun it and alt-ergo to ignore it (a from-clean run of the string

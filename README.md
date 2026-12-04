@@ -159,7 +159,7 @@ builds with the fork's Wuffs compiler (`go.mod` replaces
 `github.com/google/wuffs` with the fork at that commit):
 
 ```sh
-git clone -b wuffada https://github.com/ovenpasta/wuffs && git -C wuffs checkout 4b527a3d
+git clone -b wuffada https://github.com/ovenpasta/wuffs && git -C wuffs checkout dbe30ce3
 ./gen.sh          # regenerate ada/gen
 ./test.sh         # everything, both profiles (WUFFS_ASAN=1 adds a sanitizer stage)
 ```

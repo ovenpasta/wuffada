@@ -1,7 +1,7 @@
 --- a/src/strconv/wuffs-base-strconv-int_conv.adb
 +++ b/src/strconv/wuffs-base-strconv-int_conv.adb
 @@ -152,7 +152,6 @@
-             if P < Q then
+             if P < Q and then Has (Options, Parse_Number_IXX_Allow_0X_Prefix) then
                 return Hexadecimal (P);
              end if;
 -            return Bad_Argument;
@@ -9,7 +9,7 @@
           elsif Is_Byte (At_P (P), 'd') or else Is_Byte (At_P (P), 'D') then
              P := P + 1;
 @@ -160,7 +159,6 @@
-             if P < Q then
+             if P < Q and then Has (Options, Parse_Number_IXX_Allow_0D_Prefix) then
                 return Decimal (P);
              end if;
 -            return Bad_Argument;

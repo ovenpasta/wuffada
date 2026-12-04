@@ -128,6 +128,17 @@ package Wuffs.Std.Jpeg with Preelaborate is
    overriding function Set_Quirk
      (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
 
+   --  Wuffs: func decoder.get_quirk_u64
+   overriding function Get_Quirk_U64 (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64;
+
+   --  Wuffs: func decoder.set_quirk_u64
+   overriding function Set_Quirk_U64
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
+
+   --  Wuffs: func decoder.set_quirk_bytes
+   overriding function Set_Quirk_Bytes
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status;
+
    --  Wuffs: func decoder.decode_image_config
    overriding function Decode_Image_Config
      (Self : in out Decoder;
@@ -385,37 +396,37 @@ private
       F_Dst_Palette : Wuffs.Bytes (0 .. 1023);
       G_Choosy_Load_Mcu_Blocks_For_Single_Component : Wuffs.U8 := 0;
       G_Choosy_Decode_Mcu : Wuffs.U8 := 0;
-      G_P_4_Decode_Image_Config : Wuffs.U32 := 0;
-      G_Scratch_5_Do_Decode_Image_Config : Wuffs.U64 := 0;
-      G_P_5_Do_Decode_Image_Config : Wuffs.U32 := 0;
-      G_S_5_Do_Decode_Image_Config_Marker : Wuffs.U8 := 0;
-      G_P_6_Decode_Dqt : Wuffs.U32 := 0;
-      G_S_6_Decode_Dqt_Q : G_U8_Range_0_3 := 0;
-      G_S_6_Decode_Dqt_I : Wuffs.U32 := 0;
-      G_Scratch_7_Decode_Dri : Wuffs.U64 := 0;
-      G_P_7_Decode_Dri : Wuffs.U32 := 0;
-      G_Scratch_8_Decode_Appn : Wuffs.U64 := 0;
-      G_P_8_Decode_Appn : Wuffs.U32 := 0;
-      G_Scratch_9_Decode_Sof : Wuffs.U64 := 0;
-      G_P_9_Decode_Sof : Wuffs.U32 := 0;
-      G_S_9_Decode_Sof_I : Wuffs.U32 := 0;
-      G_P_11_Decode_Frame_Config : Wuffs.U32 := 0;
-      G_P_12_Do_Decode_Frame_Config : Wuffs.U32 := 0;
-      G_P_13_Decode_Frame : Wuffs.U32 := 0;
-      G_Scratch_14_Do_Decode_Frame : Wuffs.U64 := 0;
-      G_P_14_Do_Decode_Frame : Wuffs.U32 := 0;
-      G_S_14_Do_Decode_Frame_Marker : Wuffs.U8 := 0;
-      G_P_15_Decode_Dht : Wuffs.U32 := 0;
-      G_S_15_Decode_Dht_Tc4_Th : G_U8_Range_0_7 := 0;
-      G_S_15_Decode_Dht_Total_Count : G_U32_Range_0_256 := 0;
-      G_S_15_Decode_Dht_I : Wuffs.U32 := 0;
-      G_P_17_Decode_Sos : Wuffs.U32 := 0;
-      G_S_17_Decode_Sos_My : Wuffs.U32 := 0;
-      G_S_17_Decode_Sos_Mx : Wuffs.U32 := 0;
-      G_Scratch_18_Prepare_Scan : Wuffs.U64 := 0;
-      G_P_18_Prepare_Scan : Wuffs.U32 := 0;
-      G_S_18_Prepare_Scan_I : Wuffs.U32 := 0;
-      G_P_26_Skip_Past_The_Next_Restart_Marker : Wuffs.U32 := 0;
+      G_P_7_Decode_Image_Config : Wuffs.U32 := 0;
+      G_Scratch_8_Do_Decode_Image_Config : Wuffs.U64 := 0;
+      G_P_8_Do_Decode_Image_Config : Wuffs.U32 := 0;
+      G_S_8_Do_Decode_Image_Config_Marker : Wuffs.U8 := 0;
+      G_P_9_Decode_Dqt : Wuffs.U32 := 0;
+      G_S_9_Decode_Dqt_Q : G_U8_Range_0_3 := 0;
+      G_S_9_Decode_Dqt_I : Wuffs.U32 := 0;
+      G_Scratch_10_Decode_Dri : Wuffs.U64 := 0;
+      G_P_10_Decode_Dri : Wuffs.U32 := 0;
+      G_Scratch_11_Decode_Appn : Wuffs.U64 := 0;
+      G_P_11_Decode_Appn : Wuffs.U32 := 0;
+      G_Scratch_12_Decode_Sof : Wuffs.U64 := 0;
+      G_P_12_Decode_Sof : Wuffs.U32 := 0;
+      G_S_12_Decode_Sof_I : Wuffs.U32 := 0;
+      G_P_14_Decode_Frame_Config : Wuffs.U32 := 0;
+      G_P_15_Do_Decode_Frame_Config : Wuffs.U32 := 0;
+      G_P_16_Decode_Frame : Wuffs.U32 := 0;
+      G_Scratch_17_Do_Decode_Frame : Wuffs.U64 := 0;
+      G_P_17_Do_Decode_Frame : Wuffs.U32 := 0;
+      G_S_17_Do_Decode_Frame_Marker : Wuffs.U8 := 0;
+      G_P_18_Decode_Dht : Wuffs.U32 := 0;
+      G_S_18_Decode_Dht_Tc4_Th : G_U8_Range_0_7 := 0;
+      G_S_18_Decode_Dht_Total_Count : G_U32_Range_0_256 := 0;
+      G_S_18_Decode_Dht_I : Wuffs.U32 := 0;
+      G_P_20_Decode_Sos : Wuffs.U32 := 0;
+      G_S_20_Decode_Sos_My : Wuffs.U32 := 0;
+      G_S_20_Decode_Sos_Mx : Wuffs.U32 := 0;
+      G_Scratch_21_Prepare_Scan : Wuffs.U64 := 0;
+      G_P_21_Prepare_Scan : Wuffs.U32 := 0;
+      G_S_21_Prepare_Scan_I : Wuffs.U32 := 0;
+      G_P_29_Skip_Past_The_Next_Restart_Marker : Wuffs.U32 := 0;
    end record
    with Put_Image => G_Put_Image;
 

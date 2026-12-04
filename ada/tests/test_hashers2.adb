@@ -242,8 +242,8 @@ begin
      (C64.Update_U64 (Test_Support.Buffer (0 .. 9)) = 0, "crc64 before Initialize");
    Wuffs.Std.Xxhash64.Initialize (X64);
    Test_Support.Check
-     (X64.Set_Quirk (A_Key => 1, A_Value => 1) = Wuffs.Base.Error_Unsupported_Option,
-      "xxhash64 set_quirk");
+     (X64.Set_Quirk_U64 (A_Key => 1, A_Value => 1) = Wuffs.Base.Error_Unsupported_Option,
+      "xxhash64 set_quirk_u64");
 
    while not Ada.Text_IO.End_Of_File loop
       Ada.Text_IO.Get_Line (Line, Last);

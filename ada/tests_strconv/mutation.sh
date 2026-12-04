@@ -98,6 +98,8 @@ I05-int64-min-boundary|int_conv.adb|elsif R.Value = 16#8000_0000_0000_0000# then
 I06-first-hundred-table-entry|tables.adb|16#39#, 16#36#, 16#39#, 16#37#, 16#39#, 16#38#, 16#39#, 16#39#];|16#39#, 16#36#, 16#39#, 16#37#, 16#39#, 16#38#, 16#39#, 16#38#];
 I07-align-right-off-by-one|int_conv.adb|(if At_Right then Dst'Last + 1 - Len else Dst'First);|(if At_Right then Dst'Last - Len else Dst'First);
 I08-underscore-option-test|int_conv.adb|if Is_Byte (At_P (K), '_') and then Underscores then\n               null;\n            else\n               Digit := Decimal_Digits (At_P (K));|if Is_Byte (At_P (K), '_') then\n               null;\n            else\n               Digit := Decimal_Digits (At_P (K));
+I09-0x-prefix-not-opt-in-a698cbde|int_conv.adb|if P < Q and then Has (Options, Parse_Number_IXX_Allow_0X_Prefix) then|if P < Q then
+I10-0d-prefix-takes-the-0x-option-a698cbde|int_conv.adb|if P < Q and then Has (Options, Parse_Number_IXX_Allow_0D_Prefix) then|if P < Q and then Has (Options, Parse_Number_IXX_Allow_0X_Prefix) then
 F01-eisel-lemire-halfway-test|f64_fast.adb|(Ret_Mantissa and 3) = 1 then|(Ret_Mantissa and 3) = 3 then
 F02-shortcut-round-to-even|f64_fast.adb|(Rest or else (M53 and 1) /= 0) then|(Rest or else (M53 and 1) = 0) then
 F03-rounded-integer-half|hpd.adb|Round_Up := H.Digit (DP) >= 5;|Round_Up := H.Digit (DP) > 5;

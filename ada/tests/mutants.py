@@ -24,7 +24,9 @@ in the release profile, GNAT's -gnatwc reports as a condition that is
 always False). S01 to S16 are for the SIMD milestone (run them in both
 profiles, with MUTATION_SIMD=1: see mutation.sh). P01 to P05 are for the
 performance milestone (cursor isolation, index arithmetic, copies between
-array fields of the receiver), P06 and P07 for its review. "mutants.py
+array fields of the receiver), P06 and P07 for its review. Q01 and Q02
+cover upstream's set_quirk_bytes and the entry check of the bounds of
+empty array arguments. "mutants.py
 check" applies every mutant in memory and fails if any no longer applies
 (run it after ./gen.sh or a change to the generator or the runtime shell).
 """
@@ -181,7 +183,7 @@ INTERLACE_START = "[16#FFFF_FFFF#, 16#0000_0001#, 16#0000_0002#, 16#0000_0004#, 
 ENTRY_ARRAYS = "\t\tcase kBytes, kBytesVar, kIOReader, kIOWriter:\n\t\t\tarrays = append(arrays, arg.v)"
 # The array arguments that must not lie in the receiver.
 IN_SELF = ("if v.typ.kind == kBytes || v.typ.kind == kBytesVar || v.typ.kind == kTokenArray {\n"
-           "\t\t\t\tconds = append(conds, sharesSelf(v))")
+           "\t\t\t\tconds = append(conds, badBounds(v), sharesSelf(v))")
 PALETTE_LENGTH = "is (if Wuffs.Base.Pixel_Buffers.Has_Palette (PB)\n         and then Palette'Length"
 
 # name: (where, profile, function)
@@ -460,8 +462,8 @@ MUTANTS = {
         G + "lower.go", "\t\treturn bin(\"and then\", eUn{\"not\", eVar{arg.null}}, e)",
         "\t\treturn bin(\"and then\", raw(\"True\"), e)")),
     "W02-gen-entry-nullable-pixbuf-descriptor-not-checked": ("src", "checked", lambda: rep(
-        G + "lower.go", "\t\tif arg.typ.kind == kNptrPixBuf {\n\t\t\town = append(own, sharesSelf(arg.pixels), sharesSelf(arg.palette))\n\t\t}",
-        "\t\tif arg.typ.kind == kNptrPixBuf {\n\t\t\town = append(own[1:], sharesSelf(arg.pixels), sharesSelf(arg.palette))\n\t\t}")),
+        G + "lower.go", "\t\t\town = append([]expr{badBounds(arg.pixels), badBounds(arg.palette)}, own...)",
+        "\t\t\town = append([]expr{badBounds(arg.pixels), badBounds(arg.palette)}, own[1:]...)")),
     "W03-gen-entry-nullable-pixbuf-arrays-in-self-accepted": ("src", "checked", lambda: rep(
         G + "lower.go", "\t\t\town = append(own, sharesSelf(arg.pixels), sharesSelf(arg.palette))",
         "\t\t\town = append(own)")),
@@ -500,7 +502,7 @@ MUTANTS = {
     "W14-webp-distance-map-entry": ("gen", "checked", lambda: rep(
         GEN + "webp.adb", "16#38#, 16#05#, 16#37#", "16#38#, 16#06#, 16#37#")),
     "W15-webp-entry-checks-only-the-first-512-bytes": ("gen", "checked", lambda: rep(
-        GEN + "webp.adb", "Size_In_Bits => Self'Size", "Size_In_Bits => 8 * 512", count=8)),
+        GEN + "webp.adb", "Size_In_Bits => Self'Size", "Size_In_Bits => 8 * 512", count=9)),
     "W16-webp-subtract-green-skips-blue": ("gen", "checked", lambda: rep(
         GEN + "webp.adb", "Wuffs.Runtime.Set (S => V_P, I => 0, V => Wuffs.Runtime.Get (V_P, 0) + V_G);",
         "null;")),
@@ -539,8 +541,8 @@ MUTANTS = {
     "W27-vp8-dst-x-offset-not-passed": ("gen", "checked", lambda: rep(
         GEN + "vp8.adb", "Dst_X_Offset => Self.F_Quirk_Dst_X,", "Dst_X_Offset => 0,")),
     "W28-webp-dst-quirk-y-in-wrong-half": ("gen", "checked", lambda: rep(
-        GEN + "webp.adb", "(Wuffs.U64 (Self.F_Frame_Rect_Y0),\n                                                    32));",
-        "(Wuffs.U64 (Self.F_Frame_Rect_Y0),\n                                                    31));")),
+        GEN + "webp.adb", "(Wuffs.U64 (Self.F_Frame_Rect_Y0),\n                                                        32));",
+        "(Wuffs.U64 (Self.F_Frame_Rect_Y0),\n                                                        31));")),
     "W29-shell-ycck-dst-y-offset-dropped": ("src", "checked", lambda: rep(
         RT, "Dst_Y_Offset      => Dst_Y_Offset,", "Dst_Y_Offset      => Wuffs.U32'Min (Dst_Y_Offset, 1),")),
     "W30-webp-restart-chunk-length-not-restored": ("gen", "checked", lambda: rep(
@@ -677,6 +679,14 @@ MUTANTS = {
     "P06-self-array-copy-same-component-direct": ("src", "checked", lambda: rep(
         G + "lower_call.go", 'return fa != "" && fb != "" && fa != fb', 'return fa != "" && fb != ""')),
     "P07-index-rewrite-applies-to-mod-operators": ("src", "checked", index_rewrite_mod),
+    # ---- Upstream's set_quirk_bytes (07f7d44e) and the bounds of empty
+    # array arguments (rule g in wuffs-runtime.ads).
+    "Q01-entry-array-bounds-not-checked": ("src", "release", lambda: rep(
+        G + "lower.go", "conds = append(conds, badBounds(v), sharesSelf(v))",
+        "conds = append(conds, sharesSelf(v))")),
+    "Q02-valid-bounds-ignores-the-lower-bound": ("src", "release", lambda: rep(
+        RTS, "is (A'Length > 0 or else A'First in Slice_First)",
+        "is (A'Length > 0 or else A'First <= Slice_First'Last)", count=2)),
 }
 
 

@@ -149,7 +149,7 @@ package body Wuffs.Base.Strconv.Int_Conv with SPARK_Mode is
          if Is_Byte (At_P (P), 'x') or else Is_Byte (At_P (P), 'X') then
             P := P + 1;
             Skip_Underscores;
-            if P < Q then
+            if P < Q and then Has (Options, Parse_Number_IXX_Allow_0X_Prefix) then
                return Hexadecimal (P);
             end if;
             return Bad_Argument;
@@ -157,7 +157,7 @@ package body Wuffs.Base.Strconv.Int_Conv with SPARK_Mode is
          elsif Is_Byte (At_P (P), 'd') or else Is_Byte (At_P (P), 'D') then
             P := P + 1;
             Skip_Underscores;
-            if P < Q then
+            if P < Q and then Has (Options, Parse_Number_IXX_Allow_0D_Prefix) then
                return Decimal (P);
             end if;
             return Bad_Argument;

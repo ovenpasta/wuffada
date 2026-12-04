@@ -182,17 +182,40 @@ procedure Test_Hashers is
       Test_Support.Check_U32 (A.Update_U32 (D), 0, "adler32 Update_U32 before Initialize");
       Test_Support.Check_U32 (C.Update_U32 (D), 0, "crc32 Update_U32 before Initialize");
       Test_Support.Check
-        (A.Set_Quirk (1, 2) = Wuffs.Base.Error_Initialize_Not_Called,
-         "adler32 Set_Quirk before Initialize");
+        (A.Set_Quirk_U64 (1, 2) = Wuffs.Base.Error_Initialize_Not_Called,
+         "adler32 Set_Quirk_U64 before Initialize");
       Test_Support.Check
-        (C.Set_Quirk (1, 2) = Wuffs.Base.Error_Initialize_Not_Called,
-         "crc32 Set_Quirk before Initialize");
+        (C.Set_Quirk_U64 (1, 2) = Wuffs.Base.Error_Initialize_Not_Called,
+         "crc32 Set_Quirk_U64 before Initialize");
+      Test_Support.Check
+        (A.Set_Quirk_Bytes (1, D) = Wuffs.Base.Error_Initialize_Not_Called,
+         "adler32 Set_Quirk_Bytes before Initialize");
+      Test_Support.Check
+        (C.Set_Quirk_Bytes (1, D) = Wuffs.Base.Error_Initialize_Not_Called,
+         "crc32 Set_Quirk_Bytes before Initialize");
+      Test_Support.Check
+        (A.Set_Quirk (1, 2) = Wuffs.Base.Error_Initialize_Not_Called,
+         "adler32 Set_Quirk (deprecated) before Initialize");
 
       Wuffs.Std.Adler32.Initialize (A);
       Wuffs.Std.Crc32.Initialize (C);
       Test_Support.Check
-        (A.Set_Quirk (1, 2) = Wuffs.Base.Error_Unsupported_Option,
-         "adler32 Set_Quirk");
+        (A.Set_Quirk_U64 (1, 2) = Wuffs.Base.Error_Unsupported_Option,
+         "adler32 Set_Quirk_U64");
+      Test_Support.Check
+        (C.Set_Quirk_U64 (1, 2) = Wuffs.Base.Error_Unsupported_Option, "crc32 Set_Quirk_U64");
+      Test_Support.Check_U64 (A.Get_Quirk_U64 (1), 0, "adler32 Get_Quirk_U64");
+      Test_Support.Check_U64 (C.Get_Quirk_U64 (1), 0, "crc32 Get_Quirk_U64");
+      Test_Support.Check
+        (A.Set_Quirk_Bytes (1, D) = Wuffs.Base.Error_Unsupported_Option,
+         "adler32 Set_Quirk_Bytes");
+      Test_Support.Check
+        (C.Set_Quirk_Bytes (1, D (D'First .. D'First - 1)) = Wuffs.Base.Error_Unsupported_Option,
+         "crc32 Set_Quirk_Bytes, empty");
+      --  The deprecated Set_Quirk and Get_Quirk (still in upstream's API)
+      --  call Set_Quirk_U64 and Get_Quirk_U64.
+      Test_Support.Check
+        (A.Set_Quirk (1, 2) = Wuffs.Base.Error_Unsupported_Option, "adler32 Set_Quirk");
       Test_Support.Check
         (C.Set_Quirk (1, 2) = Wuffs.Base.Error_Unsupported_Option, "crc32 Set_Quirk");
       Test_Support.Check_U64 (A.Get_Quirk (1), 0, "adler32 Get_Quirk");

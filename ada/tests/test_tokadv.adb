@@ -15,6 +15,7 @@ with Test_Support;
 with Tokadv_Support;
 with Wuffs.Base.IO;
 with Wuffs.Base.Tokens;
+with Wuffs.Runtime;
 with Wuffs.Std.Tokadv;
 
 procedure Test_Tokadv is
@@ -24,6 +25,7 @@ procedure Test_Tokadv is
    use type Wuffs.U64;
    use type Wuffs.Index;
    use type Wuffs.Status;
+   use type Wuffs.Bytes;
 
    package IO renames Wuffs.Base.IO;
    package Tok renames Wuffs.Base.Tokens;
@@ -68,6 +70,12 @@ procedure Test_Tokadv is
    procedure Put_Hex_64 (X : Wuffs.U64);
 
    procedure Run (F : Positive; Seed : Wuffs.U32; S : Schedule);
+
+   --  Set_Quirk_Bytes, which reads its argument (a caller-supplied slice):
+   --  rejected values, an argument that lies in the object, an empty one,
+   --  ones at extreme indexes, the deprecated Set_Quirk/Get_Quirk.  The
+   --  expected sums are computed here (FNV-1a steps over the bytes read).
+   procedure Check_Set_Quirk_Bytes;
 
    procedure Fill (Seed : Wuffs.U32) is
       X : Wuffs.U32 := Seed * 2_654_435_761 + 12_345;
@@ -120,7 +128,10 @@ procedure Test_Tokadv is
    end Put_Hex_64;
 
    --  F 1 .. 5: through Decode_Tokens (the Token_Decoder interface), with
-   --  Set_Quirk selecting K1 .. K5; F 6 .. 10: K1 .. K5 called directly.
+   --  K1 .. K5 selected by Set_Quirk_U64 (F 1, 4), by Set_Quirk_Bytes
+   --  through the Token_Decoder interface (F 2, 5: the digit, which also
+   --  goes into the sum) or by the deprecated Set_Quirk (F 3); F 6 .. 10:
+   --  K1 .. K5 called directly.
    procedure Run (F : Positive; Seed : Wuffs.U32; S : Schedule) is
       Src_Cap   : constant Wuffs.Index := (if S.Src = 0 then Len else S.Src);
       Tok_Len   : constant Wuffs.Index := (if S.Dst = 0 then Tok_Cap else S.Dst);
@@ -144,11 +155,23 @@ procedure Test_Tokadv is
       Fill (Seed);
       Tokens := [others => 0];
       T.Initialize (Thing);
-      if F <= 5 then
-         Test_Support.Check
-           (Thing.Set_Quirk (A_Key => 1, A_Value => Wuffs.U64 (F)) = Wuffs.Ok_Status,
-            "set_quirk", F);
-      end if;
+      case F is
+         when 1 | 4 =>
+            Test_Support.Check
+              (Thing.Set_Quirk_U64 (A_Key => 1, A_Value => Wuffs.U64 (F)) = Wuffs.Ok_Status,
+               "set_quirk_u64", F);
+         when 2 | 5 =>
+            Test_Support.Check
+              (Wuffs.Runtime.Token_Decoder'Class (Thing).Set_Quirk_Bytes
+                 (A_Key => 1, A_Value => [Wuffs.U8 (Character'Pos ('0') + F)]) = Wuffs.Ok_Status,
+               "set_quirk_bytes", F);
+         when 3 =>
+            Test_Support.Check
+              (Thing.Set_Quirk (A_Key => 1, A_Value => Wuffs.U64 (F)) = Wuffs.Ok_Status,
+               "set_quirk", F);
+         when others =>
+            null;
+      end case;
       loop
          IO.Compact (Src_View, Src_Meta, N);
          N := Wuffs.Index'Min (Src_Cap - Src_Meta.Wi, Len - In_Pos);
@@ -228,7 +251,123 @@ procedure Test_Tokadv is
       Test_Support.Check (True, "ran");
    end Run;
 
+   procedure Check_Set_Quirk_Bytes is
+      D : Wuffs.Runtime.Token_Decoder'Class renames Wuffs.Runtime.Token_Decoder'Class (Thing);
+      Object : Wuffs.Bytes (0 .. Thing'Size / 8 - 1)
+      with Import, Address => Thing'Address;
+      Copy : Wuffs.Bytes (Object'Range);
+      --  At the largest index that a Wuffs.Bytes can have, and at index 0.
+      High : constant Wuffs.Bytes (Wuffs.Index'Last - 1 .. Wuffs.Index'Last) := [49, 52];
+      Low  : constant Wuffs.Bytes (0 .. 0) := [52];
+      St   : Wuffs.Status;
+
+      function Step (Sum : Wuffs.U32; B : Wuffs.U8) return Wuffs.U32 is
+        ((Sum xor Wuffs.U32 (B)) * 16#0100_0193#);
+
+      --  A value that the Wuffs code rejects (not an argument error):
+      --  "#bad argument", the object stays enabled, the selection is
+      --  unchanged and every byte was read into the sum.
+      procedure Bad (V : Wuffs.Bytes; What : String);
+
+      procedure Bad (V : Wuffs.Bytes; What : String) is
+         Sum : Wuffs.U32 := 0;
+      begin
+         T.Initialize (Thing);
+         Test_Support.Check
+           (D.Set_Quirk_U64 (A_Key => 1, A_Value => 2) = Wuffs.Ok_Status, What);
+         for B of V loop
+            Sum := Step (Sum, B);
+         end loop;
+         Test_Support.Check
+           (D.Set_Quirk_Bytes (A_Key => 1, A_Value => V) = Wuffs.Base.Error_Bad_Argument,
+            What, -1, ": not rejected");
+         Test_Support.Check (T.Get_Sum (Thing) = Sum, What, -1, ": wrong sum");
+         Test_Support.Check (D.Get_Quirk_U64 (1) = 2, What, -1, ": selection changed");
+         Test_Support.Check
+           (D.Set_Quirk_U64 (A_Key => 1, A_Value => 1) = Wuffs.Ok_Status,
+            What, -1, ": disabled");
+      end Bad;
+   begin
+      Bad ([1 .. 0 => 0], "set_quirk_bytes """"");
+      Bad ([54], "set_quirk_bytes ""6""");
+      Bad ([47], "set_quirk_bytes ""/""");
+      Bad ([49, 50], "set_quirk_bytes ""12""");
+      Bad ([48, 48], "set_quirk_bytes ""00""");
+      Bad ([51, 32], "set_quirk_bytes ""3 """);
+      Bad (High, "set_quirk_bytes at the highest index");
+
+      --  Good values, at index 0 and at the highest index.
+      T.Initialize (Thing);
+      Test_Support.Check
+        (D.Set_Quirk_Bytes (A_Key => 1, A_Value => Low) = Wuffs.Ok_Status
+         and then D.Get_Quirk_U64 (1) = 4 and then T.Get_Sum (Thing) = Step (0, 52),
+         "set_quirk_bytes ""4"" at index 0");
+      Test_Support.Check
+        (D.Set_Quirk_Bytes (A_Key => 1, A_Value => High (High'Last .. High'Last))
+         = Wuffs.Ok_Status and then D.Get_Quirk (1) = 4,
+         "set_quirk_bytes ""4"" at the highest index");
+      --  Another key: nothing is read.
+      T.Initialize (Thing);
+      Test_Support.Check
+        (D.Set_Quirk_Bytes (A_Key => 2, A_Value => Low) = Wuffs.Base.Error_Unsupported_Option
+         and then T.Get_Sum (Thing) = 0,
+         "set_quirk_bytes, key 2");
+      --  The deprecated pair.
+      Test_Support.Check
+        (Thing.Set_Quirk (A_Key => 1, A_Value => 5) = Wuffs.Ok_Status
+         and then Thing.Get_Quirk (1) = 5 and then Thing.Get_Quirk_U64 (1) = 5,
+         "set_quirk (deprecated)");
+      Test_Support.Check
+        (Thing.Set_Quirk (A_Key => 1, A_Value => 6) = Wuffs.Base.Error_Unsupported_Option
+         and then Thing.Get_Quirk (1) = 5,
+         "set_quirk (deprecated) 6");
+
+      --  The value in the object (its last byte, two bytes after the tag
+      --  and Magic, all of it), directly and through the interface:
+      --  rejected, the object is disabled and otherwise unchanged.
+      for Where in 1 .. 3 loop
+         for Via_Interface in Boolean loop
+            declare
+               First : constant Wuffs.Index :=
+                 (case Where is when 1 => Object'Last, when 2 => 12, when others => 0);
+               Last  : constant Wuffs.Index :=
+                 (case Where is when 1 => Object'Last, when 2 => 13, when others => Object'Last);
+            begin
+               T.Initialize (Thing);
+               St := Thing.Set_Quirk_U64 (A_Key => 1, A_Value => 3);
+               Copy := Object;
+               if Via_Interface then
+                  St := D.Set_Quirk_Bytes (A_Key => 1, A_Value => Object (First .. Last));
+               else
+                  St := Thing.Set_Quirk_Bytes (A_Key => 1, A_Value => Object (First .. Last));
+               end if;
+               Test_Support.Check
+                 (St = Wuffs.Base.Error_Bad_Argument,
+                  "set_quirk_bytes in the object", Where, ": not rejected");
+               Test_Support.Check
+                 (Copy (0 .. 7) = Object (0 .. 7)
+                  and then Copy (12 .. Copy'Last) = Object (12 .. Object'Last),
+                  "set_quirk_bytes in the object", Where, ": changed");
+               Test_Support.Check
+                 (Thing.Set_Quirk_U64 (A_Key => 1, A_Value => 1)
+                  = Wuffs.Base.Error_Disabled_By_Previous_Error,
+                  "set_quirk_bytes in the object", Where, ": not disabled");
+            end;
+         end loop;
+      end loop;
+      --  An empty slice "in" the object holds no element of it: not an
+      --  argument error (the Wuffs code rejects it, as any empty value).
+      T.Initialize (Thing);
+      Test_Support.Check
+        (Thing.Set_Quirk_Bytes (A_Key => 1, A_Value => Object (20 .. 19))
+         = Wuffs.Base.Error_Bad_Argument
+         and then Thing.Set_Quirk_U64 (A_Key => 1, A_Value => 1) = Wuffs.Ok_Status,
+         "set_quirk_bytes, empty in the object");
+      T.Initialize (Thing);
+   end Check_Set_Quirk_Bytes;
+
 begin
+   Check_Set_Quirk_Bytes;
    for F in 1 .. 10 loop
       for Seed in Wuffs.U32 range 0 .. Num_Seeds - 1 loop
          for S of Schedules loop

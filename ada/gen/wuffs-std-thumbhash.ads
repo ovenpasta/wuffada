@@ -50,6 +50,17 @@ package Wuffs.Std.Thumbhash with Preelaborate is
    overriding function Set_Quirk
      (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
 
+   --  Wuffs: func decoder.get_quirk_u64
+   overriding function Get_Quirk_U64 (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64;
+
+   --  Wuffs: func decoder.set_quirk_u64
+   overriding function Set_Quirk_U64
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
+
+   --  Wuffs: func decoder.set_quirk_bytes
+   overriding function Set_Quirk_Bytes
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status;
+
    --  Wuffs: func decoder.decode_image_config
    overriding function Decode_Image_Config
      (Self : in out Decoder;
@@ -180,18 +191,18 @@ private
       F_Qac : Wuffs.U32_Array (0 .. 7);
       F_Aac : Wuffs.U32_Array (0 .. 15);
       F_Pixels : G_Array_32_Of_Array_128_Of_U8;
-      G_P_3_Decode_Image_Config : Wuffs.U32 := 0;
-      G_Scratch_4_Do_Decode_Image_Config : Wuffs.U64 := 0;
-      G_P_4_Do_Decode_Image_Config : Wuffs.U32 := 0;
-      G_P_5_Decode_Frame_Config : Wuffs.U32 := 0;
-      G_P_6_Do_Decode_Frame_Config : Wuffs.U32 := 0;
-      G_P_7_Decode_Frame : Wuffs.U32 := 0;
-      G_P_8_Do_Decode_Frame : Wuffs.U32 := 0;
-      G_P_9_From_Src_To_Coeffs : Wuffs.U32 := 0;
-      G_S_9_From_Src_To_Coeffs_Cy : Wuffs.U32 := 0;
-      G_S_9_From_Src_To_Coeffs_Cx : Wuffs.U32 := 0;
-      G_S_9_From_Src_To_Coeffs_I : Wuffs.U32 := 0;
-      G_S_9_From_Src_To_Coeffs_Has_Bits : Boolean := False;
+      G_P_6_Decode_Image_Config : Wuffs.U32 := 0;
+      G_Scratch_7_Do_Decode_Image_Config : Wuffs.U64 := 0;
+      G_P_7_Do_Decode_Image_Config : Wuffs.U32 := 0;
+      G_P_8_Decode_Frame_Config : Wuffs.U32 := 0;
+      G_P_9_Do_Decode_Frame_Config : Wuffs.U32 := 0;
+      G_P_10_Decode_Frame : Wuffs.U32 := 0;
+      G_P_11_Do_Decode_Frame : Wuffs.U32 := 0;
+      G_P_12_From_Src_To_Coeffs : Wuffs.U32 := 0;
+      G_S_12_From_Src_To_Coeffs_Cy : Wuffs.U32 := 0;
+      G_S_12_From_Src_To_Coeffs_Cx : Wuffs.U32 := 0;
+      G_S_12_From_Src_To_Coeffs_I : Wuffs.U32 := 0;
+      G_S_12_From_Src_To_Coeffs_Has_Bits : Boolean := False;
    end record
    with Put_Image => G_Put_Image;
 

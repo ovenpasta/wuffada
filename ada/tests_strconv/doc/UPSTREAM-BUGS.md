@@ -4,10 +4,15 @@ The Ada strconv library (`ada/src/strconv`) is a port of upstream Wuffs' C
 (`internal/cgen/base/strconv-public.h`, `intconv-submodule.c`,
 `floatconv-submodule-code.c`, `floatconv-submodule-data.c`) and is required
 to return exactly what the C returns, so it reproduces the behaviours
-below.  Each was checked against the C of our Wuffs fork (branch `wuffada`,
-commit 4b527a3d; the files named are unchanged from upstream) with
-`release/c/wuffs-unsupported-snapshot.c`, built with gcc 14.2 and clang 19.1
-for x86-64.  Line numbers are those of `internal/cgen/base/`.
+below.  Each was checked against upstream Wuffs at commit 578af8dc
+(`release/c/wuffs-unsupported-snapshot.c`, built with gcc 14.2 and clang
+19.1 for x86-64), and against our Wuffs fork (branch `wuffada`, commit
+dbe30ce3), whose four files named above are identical to upstream's.  Line
+numbers are those of `internal/cgen/base/` at 578af8dc, in
+`floatconv-submodule-code.c` unless another file is named.  The port was
+first written against a87f0bb8; none of the behaviours changed in
+upstream's commits since then (the floatconv files are unchanged; a698cbde
+changed only the integer parsers' "0d" and "0x" prefixes).
 
 Options are written as numbers: 1 is `PARSE_NUMBER_XXX__ALLOW_MULTIPLE_LEADING_ZEROES`,
 2 is `PARSE_NUMBER_XXX__ALLOW_UNDERSCORES`, 3 is both.  Results are the bits
@@ -98,7 +103,7 @@ with a 12-byte `dst` writes `1.5` as `2` in `dst[11]` (right-aligned), but
 Cause.  `wuffs_base__render_number_f64` (line 1882) returns
 `wuffs_private_impl__render_inf` / `__render_nan` (line 1899) for those
 values, and both always write at `dst.ptr` (lines 1695-1728); they do not
-look at `ALIGN_RIGHT`.  strconv-public.h documents `ALIGN_RIGHT` (line 61)
+look at `ALIGN_RIGHT`.  strconv-public.h documents `ALIGN_RIGHT` (line 78)
 for every render function ("to render to the right side ... of the
 destination slice"), and render_number_f64's comment says only that
 extreme values are rendered as "NaN", "Inf", "+Inf" or "-Inf".
@@ -110,8 +115,8 @@ extreme values are rendered as "NaN", "Inf", "+Inf" or "-Inf".
 * `wuffs_base__parse_number_f64` calls `memcpy(&z[0], s.ptr, s.len)` (line
   1501) with `s.ptr == NULL`: passing NULL to memcpy is undefined even for
   length 0 (C99 7.21.1).  gcc's and clang's UBSan report "null pointer
-  passed as argument 2, which is declared to never be null" (snapshot line
-  22940; gcc at -O0 and -O2, clang at -O1).
+  passed as argument 2, which is declared to never be null" (line 24999
+  of the snapshot at 578af8dc; gcc at -O0 and -O2, clang at -O1).
 * `wuffs_private_impl__high_prec_dec__parse` (line 268),
   `wuffs_private_impl__parse_number_f64_special` (line 1137),
   `wuffs_base__parse_number_i64` (intconv-submodule.c line 110) and
@@ -144,7 +149,7 @@ All return `#base: bad argument`, as expected; the oracle
   implementation-defined (C99 6.5.7).  gcc and clang shift arithmetically
   (floor division), which the code needs.
 * **Signalling NaN.**  `wuffs_base__ieee_754_bit_representation__from_u32_to_f64`
-  (strconv-public.h line 182) converts the float with `(double)f`, so a
+  (strconv-public.h line 199) converts the float with `(double)f`, so a
   signalling NaN gets whatever the hardware does: on x86-64 (SSE2) it is
   quieted, `7F800001` giving `7FF8000020000000`; other hardware can return
   a canonical NaN instead (RISC-V, or ARM in default-NaN mode).

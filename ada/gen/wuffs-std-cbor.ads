@@ -68,6 +68,17 @@ package Wuffs.Std.Cbor with Preelaborate is
    overriding function Set_Quirk
      (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
 
+   --  Wuffs: func decoder.get_quirk_u64
+   overriding function Get_Quirk_U64 (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64;
+
+   --  Wuffs: func decoder.set_quirk_u64
+   overriding function Set_Quirk_U64
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
+
+   --  Wuffs: func decoder.set_quirk_bytes
+   overriding function Set_Quirk_Bytes
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status;
+
    --  Wuffs: func decoder.workbuf_len
    overriding function Workbuf_Len (Self : Decoder) return Wuffs.Base.Ranges.Range_II_U64;
 
@@ -119,11 +130,11 @@ private
       F_End_Of_Data : Boolean := False;
       F_Stack : Wuffs.U32_Array (0 .. 63);
       F_Container_Num_Remaining : Wuffs.U64_Array (0 .. 1023);
-      G_P_4_Decode_Tokens : Wuffs.U32 := 0;
-      G_S_4_Decode_Tokens_String_Length : Wuffs.U64 := 0;
-      G_S_4_Decode_Tokens_Depth : G_U32_Range_0_1024 := 0;
-      G_S_4_Decode_Tokens_Tagged : Boolean := False;
-      G_S_4_Decode_Tokens_Indefinite_String_Major_Type : G_U8_Range_0_3 := 0;
+      G_P_7_Decode_Tokens : Wuffs.U32 := 0;
+      G_S_7_Decode_Tokens_String_Length : Wuffs.U64 := 0;
+      G_S_7_Decode_Tokens_Depth : G_U32_Range_0_1024 := 0;
+      G_S_7_Decode_Tokens_Tagged : Boolean := False;
+      G_S_7_Decode_Tokens_Indefinite_String_Major_Type : G_U8_Range_0_3 := 0;
    end record
    with Put_Image => G_Put_Image;
 

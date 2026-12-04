@@ -45,21 +45,21 @@ package body Wuffs.Std.Wbmp is
       Self.F_Call_Sequence := 0;
       Self.F_Frame_Config_Io_Position := 0;
       Self.F_Swizzler := (others => <>);
-      Self.G_P_3_Decode_Image_Config := 0;
-      Self.G_P_4_Do_Decode_Image_Config := 0;
-      Self.G_S_4_Do_Decode_Image_Config_I := 0;
-      Self.G_S_4_Do_Decode_Image_Config_P := 0;
-      Self.G_P_5_Decode_Frame_Config := 0;
-      Self.G_P_6_Do_Decode_Frame_Config := 0;
-      Self.G_P_7_Decode_Frame := 0;
-      Self.G_P_8_Do_Decode_Frame := 0;
-      Self.G_S_8_Do_Decode_Frame_Dst_Bytes_Per_Pixel := 0;
-      Self.G_S_8_Do_Decode_Frame_Dst_X := 0;
-      Self.G_S_8_Do_Decode_Frame_Dst_Y := 0;
-      for G_I0 in Self.G_S_8_Do_Decode_Frame_Src'Range loop
-         Self.G_S_8_Do_Decode_Frame_Src (G_I0) := 0;
+      Self.G_P_6_Decode_Image_Config := 0;
+      Self.G_P_7_Do_Decode_Image_Config := 0;
+      Self.G_S_7_Do_Decode_Image_Config_I := 0;
+      Self.G_S_7_Do_Decode_Image_Config_P := 0;
+      Self.G_P_8_Decode_Frame_Config := 0;
+      Self.G_P_9_Do_Decode_Frame_Config := 0;
+      Self.G_P_10_Decode_Frame := 0;
+      Self.G_P_11_Do_Decode_Frame := 0;
+      Self.G_S_11_Do_Decode_Frame_Dst_Bytes_Per_Pixel := 0;
+      Self.G_S_11_Do_Decode_Frame_Dst_X := 0;
+      Self.G_S_11_Do_Decode_Frame_Dst_Y := 0;
+      for G_I0 in Self.G_S_11_Do_Decode_Frame_Src'Range loop
+         Self.G_S_11_Do_Decode_Frame_Src (G_I0) := 0;
       end loop;
-      Self.G_S_8_Do_Decode_Frame_C8 := 0;
+      Self.G_S_11_Do_Decode_Frame_C8 := 0;
       Self.Magic := Wuffs.Runtime.Magic_Initialized;
    end Initialize;
 
@@ -96,6 +96,31 @@ package body Wuffs.Std.Wbmp is
       return Wuffs.Status;
 
    overriding function Get_Quirk (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64 is
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized
+           and then Self.Magic /= Wuffs.Runtime.Magic_Disabled
+      then
+         return 0;
+      end if;
+      return Get_Quirk_U64 (Self, A_Key);
+   end Get_Quirk;
+
+   overriding function Set_Quirk
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
+   is
+      V_Status : Wuffs.Status := Wuffs.Ok_Status;
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
+         return
+           (if Self.Magic = Wuffs.Runtime.Magic_Disabled
+            then Wuffs.Base.Error_Disabled_By_Previous_Error
+            else Wuffs.Base.Error_Initialize_Not_Called);
+      end if;
+      V_Status := Set_Quirk_U64 (Self, A_Key => A_Key, A_Value => A_Value);
+      return Wuffs.Base.Ensure_Not_A_Suspension (V_Status);
+   end Set_Quirk;
+
+   overriding function Get_Quirk_U64 (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64 is
       pragma Unreferenced (A_Key);
    begin
       if Self.Magic /= Wuffs.Runtime.Magic_Initialized
@@ -104,9 +129,9 @@ package body Wuffs.Std.Wbmp is
          return 0;
       end if;
       return 0;
-   end Get_Quirk;
+   end Get_Quirk_U64;
 
-   overriding function Set_Quirk
+   overriding function Set_Quirk_U64
      (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
    is
       pragma Unmodified (Self);
@@ -120,7 +145,30 @@ package body Wuffs.Std.Wbmp is
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
       return Wuffs.Base.Error_Unsupported_Option;
-   end Set_Quirk;
+   end Set_Quirk_U64;
+
+   overriding function Set_Quirk_Bytes
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status
+   is
+      pragma Unreferenced (A_Key);
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
+         return
+           (if Self.Magic = Wuffs.Runtime.Magic_Disabled
+            then Wuffs.Base.Error_Disabled_By_Previous_Error
+            else Wuffs.Base.Error_Initialize_Not_Called);
+      end if;
+      if not Wuffs.Runtime.Valid_Bounds (A_Value)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Value,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
+      then
+         Self.Magic := Wuffs.Runtime.Magic_Disabled;
+         return Wuffs.Base.Error_Bad_Argument;
+      end if;
+      return Wuffs.Base.Error_Unsupported_Option;
+   end Set_Quirk_Bytes;
 
    overriding function Decode_Image_Config
      (Self : in out Decoder;
@@ -141,6 +189,7 @@ package body Wuffs.Std.Wbmp is
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
       if not A_Dst_Null'Valid
+           or else not Wuffs.Runtime.Valid_Bounds (A_Src)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Src,
                       Address => Self'Address,
@@ -155,7 +204,7 @@ package body Wuffs.Std.Wbmp is
          return Wuffs.Base.Error_Interleaved_Coroutine_Calls;
       end if;
       Self.G_Active_Coroutine := 0;
-      G_Susp := Self.G_P_3_Decode_Image_Config;
+      G_Susp := Self.G_P_6_Decode_Image_Config;
       case G_Susp is
          when 0 =>
             null;
@@ -186,10 +235,10 @@ package body Wuffs.Std.Wbmp is
       <<G_Resume_1>>
       goto G_Head_1;
       <<G_Ok>>
-      Self.G_P_3_Decode_Image_Config := 0;
+      Self.G_P_6_Decode_Image_Config := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_3_Decode_Image_Config := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_6_Decode_Image_Config := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       Self.G_Active_Coroutine := (if Wuffs.Is_Suspension (G_Status) then 1 else 0);
       <<G_Exit>>
       if Wuffs.Is_Error (G_Status) then
@@ -216,10 +265,10 @@ package body Wuffs.Std.Wbmp is
       G_T2 : Wuffs.U8;
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_4_Do_Decode_Image_Config;
+      G_Susp := Self.G_P_7_Do_Decode_Image_Config;
       if G_Susp /= 0 then
-         V_I := Self.G_S_4_Do_Decode_Image_Config_I;
-         V_P := Self.G_S_4_Do_Decode_Image_Config_P;
+         V_I := Self.G_S_7_Do_Decode_Image_Config_I;
+         V_P := Self.G_S_7_Do_Decode_Image_Config_P;
       end if;
       case G_Susp is
          when 0 =>
@@ -307,12 +356,12 @@ package body Wuffs.Std.Wbmp is
                                        First_Frame_Is_Opaque => True);
       end if;
       Self.F_Call_Sequence := 16#20#;
-      Self.G_P_4_Do_Decode_Image_Config := 0;
+      Self.G_P_7_Do_Decode_Image_Config := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_4_Do_Decode_Image_Config := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
-      Self.G_S_4_Do_Decode_Image_Config_I := V_I;
-      Self.G_S_4_Do_Decode_Image_Config_P := V_P;
+      Self.G_P_7_Do_Decode_Image_Config := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_S_7_Do_Decode_Image_Config_I := V_I;
+      Self.G_S_7_Do_Decode_Image_Config_P := V_P;
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -337,6 +386,7 @@ package body Wuffs.Std.Wbmp is
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
       if not A_Dst_Null'Valid
+           or else not Wuffs.Runtime.Valid_Bounds (A_Src)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Src,
                       Address => Self'Address,
@@ -351,7 +401,7 @@ package body Wuffs.Std.Wbmp is
          return Wuffs.Base.Error_Interleaved_Coroutine_Calls;
       end if;
       Self.G_Active_Coroutine := 0;
-      G_Susp := Self.G_P_5_Decode_Frame_Config;
+      G_Susp := Self.G_P_8_Decode_Frame_Config;
       case G_Susp is
          when 0 =>
             null;
@@ -382,10 +432,10 @@ package body Wuffs.Std.Wbmp is
       <<G_Resume_1>>
       goto G_Head_1;
       <<G_Ok>>
-      Self.G_P_5_Decode_Frame_Config := 0;
+      Self.G_P_8_Decode_Frame_Config := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_5_Decode_Frame_Config := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_8_Decode_Frame_Config := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       Self.G_Active_Coroutine := (if Wuffs.Is_Suspension (G_Status) then 2 else 0);
       <<G_Exit>>
       if Wuffs.Is_Error (G_Status) then
@@ -409,7 +459,7 @@ package body Wuffs.Std.Wbmp is
       G_Susp : Wuffs.U32;
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_6_Do_Decode_Frame_Config;
+      G_Susp := Self.G_P_9_Do_Decode_Frame_Config;
       case G_Susp is
          when 0 =>
             null;
@@ -477,10 +527,10 @@ package body Wuffs.Std.Wbmp is
       end if;
       Self.F_Call_Sequence := 16#40#;
       <<G_Ok>>
-      Self.G_P_6_Do_Decode_Frame_Config := 0;
+      Self.G_P_9_Do_Decode_Frame_Config := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_6_Do_Decode_Frame_Config := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_9_Do_Decode_Frame_Config := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -510,18 +560,22 @@ package body Wuffs.Std.Wbmp is
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
       if not A_Opts_Null'Valid
+           or else not Wuffs.Runtime.Valid_Bounds (A_Dst_Pixels)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Dst_Pixels,
                       Address => Self'Address,
                       Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Dst_Palette)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Dst_Palette,
                       Address => Self'Address,
                       Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Src)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Src,
                       Address => Self'Address,
                       Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Workbuf)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Workbuf,
                       Address => Self'Address,
@@ -545,7 +599,7 @@ package body Wuffs.Std.Wbmp is
          return Wuffs.Base.Error_Interleaved_Coroutine_Calls;
       end if;
       Self.G_Active_Coroutine := 0;
-      G_Susp := Self.G_P_7_Decode_Frame;
+      G_Susp := Self.G_P_10_Decode_Frame;
       case G_Susp is
          when 0 =>
             null;
@@ -581,10 +635,10 @@ package body Wuffs.Std.Wbmp is
       <<G_Resume_1>>
       goto G_Head_1;
       <<G_Ok>>
-      Self.G_P_7_Decode_Frame := 0;
+      Self.G_P_10_Decode_Frame := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_7_Decode_Frame := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_10_Decode_Frame := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       Self.G_Active_Coroutine := (if Wuffs.Is_Suspension (G_Status) then 3 else 0);
       <<G_Exit>>
       if Wuffs.Is_Error (G_Status) then
@@ -635,13 +689,13 @@ package body Wuffs.Std.Wbmp is
       pragma Warnings (Off, G_T7);
    begin
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_8_Do_Decode_Frame;
+      G_Susp := Self.G_P_11_Do_Decode_Frame;
       if G_Susp /= 0 then
-         V_Dst_Bytes_Per_Pixel := Self.G_S_8_Do_Decode_Frame_Dst_Bytes_Per_Pixel;
-         V_Dst_X := Self.G_S_8_Do_Decode_Frame_Dst_X;
-         V_Dst_Y := Self.G_S_8_Do_Decode_Frame_Dst_Y;
-         V_Src := Self.G_S_8_Do_Decode_Frame_Src;
-         V_C8 := Self.G_S_8_Do_Decode_Frame_C8;
+         V_Dst_Bytes_Per_Pixel := Self.G_S_11_Do_Decode_Frame_Dst_Bytes_Per_Pixel;
+         V_Dst_X := Self.G_S_11_Do_Decode_Frame_Dst_X;
+         V_Dst_Y := Self.G_S_11_Do_Decode_Frame_Dst_Y;
+         V_Src := Self.G_S_11_Do_Decode_Frame_Src;
+         V_C8 := Self.G_S_11_Do_Decode_Frame_C8;
       end if;
       case G_Susp is
          when 0 =>
@@ -819,15 +873,15 @@ package body Wuffs.Std.Wbmp is
       <<G_Fi_4>>
       Self.F_Call_Sequence := 16#60#;
       <<G_Ok>>
-      Self.G_P_8_Do_Decode_Frame := 0;
+      Self.G_P_11_Do_Decode_Frame := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_8_Do_Decode_Frame := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
-      Self.G_S_8_Do_Decode_Frame_Dst_Bytes_Per_Pixel := V_Dst_Bytes_Per_Pixel;
-      Self.G_S_8_Do_Decode_Frame_Dst_X := V_Dst_X;
-      Self.G_S_8_Do_Decode_Frame_Dst_Y := V_Dst_Y;
-      Self.G_S_8_Do_Decode_Frame_Src := V_Src;
-      Self.G_S_8_Do_Decode_Frame_C8 := V_C8;
+      Self.G_P_11_Do_Decode_Frame := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_S_11_Do_Decode_Frame_Dst_Bytes_Per_Pixel := V_Dst_Bytes_Per_Pixel;
+      Self.G_S_11_Do_Decode_Frame_Dst_X := V_Dst_X;
+      Self.G_S_11_Do_Decode_Frame_Dst_Y := V_Dst_Y;
+      Self.G_S_11_Do_Decode_Frame_Src := V_Src;
+      Self.G_S_11_Do_Decode_Frame_C8 := V_C8;
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);
       return G_Status;
@@ -941,10 +995,12 @@ package body Wuffs.Std.Wbmp is
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
       if not A_Minfo_Null'Valid
+           or else not Wuffs.Runtime.Valid_Bounds (A_Dst)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Dst,
                       Address => Self'Address,
                       Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Src)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Src,
                       Address => Self'Address,

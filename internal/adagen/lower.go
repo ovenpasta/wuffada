@@ -646,6 +646,11 @@ func (l *lowerer) prologue() ([]stmt, error) {
 			"Address", expr(eAttr{eVar{l.f.self}, "Address"}),
 			"Size_In_Bits", expr(eAttr{eVar{l.f.self}, "Size"}))
 	}
+	// An empty array may have any bounds: its 'First must be one that the
+	// code can compute with (rule g in wuffs-runtime.ads).
+	badBounds := func(v *variable) expr {
+		return eUn{"not", call("Wuffs.Runtime.Valid_Bounds", eVar{v})}
+	}
 	for _, arg := range l.fi.args {
 		if arg.typ.kind == kNptrPixBuf {
 			// Its arrays are checked below, if it is not null.
@@ -653,7 +658,7 @@ func (l *lowerer) prologue() ([]stmt, error) {
 		}
 		for _, v := range arg.vars() {
 			if v.typ.kind == kBytes || v.typ.kind == kBytesVar || v.typ.kind == kTokenArray {
-				conds = append(conds, sharesSelf(v))
+				conds = append(conds, badBounds(v), sharesSelf(v))
 			}
 		}
 	}
@@ -718,6 +723,7 @@ func (l *lowerer) prologue() ([]stmt, error) {
 			callNamed("Wuffs.Runtime.Share_An_Element", "A", expr(pixels), "B", expr(palette)),
 		}
 		if arg.typ.kind == kNptrPixBuf {
+			own = append([]expr{badBounds(arg.pixels), badBounds(arg.palette)}, own...)
 			own = append(own, sharesSelf(arg.pixels), sharesSelf(arg.palette))
 		}
 		for _, written := range []eVar{pixels, palette} {

@@ -90,10 +90,10 @@ package body Wuffs.Std.Zlib is
       Self.F_Dict_Id_Have := 0;
       Self.F_Dict_Id_Want := 0;
       Wuffs.Std.Deflate.Initialize (Self.F_Flate);
-      Self.G_P_7_Transform_Io := 0;
-      Self.G_Scratch_8_Do_Transform_Io := 0;
-      Self.G_P_8_Do_Transform_Io := 0;
-      Self.G_S_8_Do_Transform_Io_Checksum_Have := 0;
+      Self.G_P_10_Transform_Io := 0;
+      Self.G_Scratch_11_Do_Transform_Io := 0;
+      Self.G_P_11_Do_Transform_Io := 0;
+      Self.G_S_11_Do_Transform_Io_Checksum_Have := 0;
       Self.Magic := Wuffs.Runtime.Magic_Initialized;
    end Initialize;
 
@@ -122,9 +122,11 @@ package body Wuffs.Std.Zlib is
       if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
          return;
       end if;
-      if Wuffs.Runtime.Shares_Storage (A => A_Dict,
-                                       Address => Self'Address,
-                                       Size_In_Bits => Self'Size)
+      if not Wuffs.Runtime.Valid_Bounds (A_Dict)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Dict,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
       then
          Self.Magic := Wuffs.Runtime.Magic_Disabled;
          return;
@@ -139,6 +141,31 @@ package body Wuffs.Std.Zlib is
    end Add_Dictionary;
 
    overriding function Get_Quirk (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64 is
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized
+           and then Self.Magic /= Wuffs.Runtime.Magic_Disabled
+      then
+         return 0;
+      end if;
+      return Get_Quirk_U64 (Self, A_Key);
+   end Get_Quirk;
+
+   overriding function Set_Quirk
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
+   is
+      V_Status : Wuffs.Status := Wuffs.Ok_Status;
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
+         return
+           (if Self.Magic = Wuffs.Runtime.Magic_Disabled
+            then Wuffs.Base.Error_Disabled_By_Previous_Error
+            else Wuffs.Base.Error_Initialize_Not_Called);
+      end if;
+      V_Status := Set_Quirk_U64 (Self, A_Key => A_Key, A_Value => A_Value);
+      return Wuffs.Base.Ensure_Not_A_Suspension (V_Status);
+   end Set_Quirk;
+
+   overriding function Get_Quirk_U64 (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64 is
       V_Key : Wuffs.U32 range 0 .. 2238883839 := 0;
    begin
       if Self.Magic /= Wuffs.Runtime.Magic_Initialized
@@ -157,9 +184,9 @@ package body Wuffs.Std.Zlib is
          end if;
       end if;
       return 0;
-   end Get_Quirk;
+   end Get_Quirk_U64;
 
-   overriding function Set_Quirk
+   overriding function Set_Quirk_U64
      (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status
    is
       M_Key : Wuffs.U32 := A_Key;
@@ -184,7 +211,30 @@ package body Wuffs.Std.Zlib is
          end if;
       end if;
       return Wuffs.Base.Error_Unsupported_Option;
-   end Set_Quirk;
+   end Set_Quirk_U64;
+
+   overriding function Set_Quirk_Bytes
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status
+   is
+      pragma Unreferenced (A_Key);
+   begin
+      if Self.Magic /= Wuffs.Runtime.Magic_Initialized then
+         return
+           (if Self.Magic = Wuffs.Runtime.Magic_Disabled
+            then Wuffs.Base.Error_Disabled_By_Previous_Error
+            else Wuffs.Base.Error_Initialize_Not_Called);
+      end if;
+      if not Wuffs.Runtime.Valid_Bounds (A_Value)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Value,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
+      then
+         Self.Magic := Wuffs.Runtime.Magic_Disabled;
+         return Wuffs.Base.Error_Bad_Argument;
+      end if;
+      return Wuffs.Base.Error_Unsupported_Option;
+   end Set_Quirk_Bytes;
 
    overriding function Dst_History_Retain_Length
      (Self : Decoder) return Wuffs.Base.Ints.Optional_U63
@@ -229,13 +279,17 @@ package body Wuffs.Std.Zlib is
             then Wuffs.Base.Error_Disabled_By_Previous_Error
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
-      if Wuffs.Runtime.Shares_Storage (A => A_Dst,
-                                       Address => Self'Address,
-                                       Size_In_Bits => Self'Size)
+      if not Wuffs.Runtime.Valid_Bounds (A_Dst)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Dst,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Src)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Src,
                       Address => Self'Address,
                       Size_In_Bits => Self'Size)
+           or else not Wuffs.Runtime.Valid_Bounds (A_Workbuf)
            or else Wuffs.Runtime.Shares_Storage
                      (A => A_Workbuf,
                       Address => Self'Address,
@@ -251,7 +305,7 @@ package body Wuffs.Std.Zlib is
          return Wuffs.Base.Error_Interleaved_Coroutine_Calls;
       end if;
       Self.G_Active_Coroutine := 0;
-      G_Susp := Self.G_P_7_Transform_Io;
+      G_Susp := Self.G_P_10_Transform_Io;
       case G_Susp is
          when 0 =>
             null;
@@ -283,10 +337,10 @@ package body Wuffs.Std.Zlib is
       <<G_Resume_1>>
       goto G_Head_1;
       <<G_Ok>>
-      Self.G_P_7_Transform_Io := 0;
+      Self.G_P_10_Transform_Io := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_7_Transform_Io := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_P_10_Transform_Io := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
       Self.G_Active_Coroutine := (if Wuffs.Is_Suspension (G_Status) then 1 else 0);
       <<G_Exit>>
       if Wuffs.Is_Error (G_Status) then
@@ -327,9 +381,9 @@ package body Wuffs.Std.Zlib is
    begin
       G_W_Dst := Wuffs.Base.IO.To_Writer (M => A_Dst_Meta, Data_Length => A_Dst'Length);
       G_R_Src := Wuffs.Base.IO.To_Reader (A_Src_Meta);
-      G_Susp := Self.G_P_8_Do_Transform_Io;
+      G_Susp := Self.G_P_11_Do_Transform_Io;
       if G_Susp /= 0 then
-         V_Checksum_Have := Self.G_S_8_Do_Transform_Io_Checksum_Have;
+         V_Checksum_Have := Self.G_S_11_Do_Transform_Io_Checksum_Have;
       end if;
       case G_Susp is
          when 0 =>
@@ -366,7 +420,7 @@ package body Wuffs.Std.Zlib is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 2);
       goto G_Fi_5;
       <<G_Else_6>>
-      Self.G_Scratch_8_Do_Transform_Io := 0;
+      Self.G_Scratch_11_Do_Transform_Io := 0;
       G_Susp := 1;
       <<G_Resume_1>>
       loop
@@ -377,7 +431,7 @@ package body Wuffs.Std.Zlib is
          G_T11 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T11,
-                                     Scratch => Self.G_Scratch_8_Do_Transform_Io,
+                                     Scratch => Self.G_Scratch_11_Do_Transform_Io,
                                      Last_Shift => 8,
                                      Done => G_T2,
                                      Value => G_T3);
@@ -411,7 +465,7 @@ package body Wuffs.Std.Zlib is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_9;
       <<G_Else_10>>
-      Self.G_Scratch_8_Do_Transform_Io := 0;
+      Self.G_Scratch_11_Do_Transform_Io := 0;
       G_Susp := 2;
       <<G_Resume_2>>
       loop
@@ -422,7 +476,7 @@ package body Wuffs.Std.Zlib is
          G_T11 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T11,
-                                     Scratch => Self.G_Scratch_8_Do_Transform_Io,
+                                     Scratch => Self.G_Scratch_11_Do_Transform_Io,
                                      Last_Shift => 24,
                                      Done => G_T5,
                                      Value => G_T6);
@@ -509,7 +563,7 @@ package body Wuffs.Std.Zlib is
       Wuffs.Base.IO.Skip_U32_Fast (R => G_R_Src, Actual => 4);
       goto G_Fi_17;
       <<G_Else_18>>
-      Self.G_Scratch_8_Do_Transform_Io := 0;
+      Self.G_Scratch_11_Do_Transform_Io := 0;
       G_Susp := 4;
       <<G_Resume_4>>
       loop
@@ -520,7 +574,7 @@ package body Wuffs.Std.Zlib is
          G_T11 := G_R_Src;
          Wuffs.Base.IO.Read_Step_BE (Data => A_Src,
                                      R => G_T11,
-                                     Scratch => Self.G_Scratch_8_Do_Transform_Io,
+                                     Scratch => Self.G_Scratch_11_Do_Transform_Io,
                                      Last_Shift => 24,
                                      Done => G_T9,
                                      Value => G_T10);
@@ -540,11 +594,11 @@ package body Wuffs.Std.Zlib is
       <<G_Fi_15>>
       null;
       <<G_Ok>>
-      Self.G_P_8_Do_Transform_Io := 0;
+      Self.G_P_11_Do_Transform_Io := 0;
       goto G_Exit;
       <<G_Suspend>>
-      Self.G_P_8_Do_Transform_Io := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
-      Self.G_S_8_Do_Transform_Io_Checksum_Have := V_Checksum_Have;
+      Self.G_P_11_Do_Transform_Io := (if Wuffs.Is_Suspension (G_Status) then G_Susp else 0);
+      Self.G_S_11_Do_Transform_Io_Checksum_Have := V_Checksum_Have;
       <<G_Exit>>
       Wuffs.Base.IO.Save (A_Dst_Meta, G_W_Dst);
       Wuffs.Base.IO.Save (A_Src_Meta, G_R_Src);

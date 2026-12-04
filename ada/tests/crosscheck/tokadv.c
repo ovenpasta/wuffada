@@ -91,13 +91,23 @@ static void hash_64(uint64_t* h, uint64_t x) {
 }
 
 // f 1 .. 5: through decode_tokens (the token_decoder interface), with
-// set_quirk selecting k1 .. k5; f 6 .. 10: k1 .. k5 called directly.
+// k1 .. k5 selected by set_quirk_u64 (f 1, 4), by set_quirk_bytes through
+// the token_decoder interface (f 2, 5: the digit, which also goes into the
+// sum) or by the deprecated set_quirk (f 3); f 6 .. 10: k1 .. k5 called
+// directly.
 static void run(int f, uint32_t seed, size_t s, size_t d) {
   fill(seed);
   memset(g_tok, 0, sizeof g_tok);
   wuffs_base__status z =
       wuffs_tokadv__thing__initialize(&g_t, sizeof g_t, WUFFS_VERSION, 0);
-  if (!z.repr && f <= 5) {
+  if (!z.repr && (f == 1 || f == 4)) {
+    z = wuffs_tokadv__thing__set_quirk_u64(&g_t, 1, (uint64_t)f);
+  } else if (!z.repr && (f == 2 || f == 5)) {
+    uint8_t digit = (uint8_t)('0' + f);
+    z = wuffs_base__token_decoder__set_quirk_bytes(
+        wuffs_tokadv__thing__upcast_as__wuffs_base__token_decoder(&g_t), 1,
+        wuffs_base__make_slice_u8(&digit, 1));
+  } else if (!z.repr && f == 3) {
     z = wuffs_tokadv__thing__set_quirk(&g_t, 1, (uint64_t)f);
   }
   if (z.repr) {

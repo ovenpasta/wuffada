@@ -35,6 +35,17 @@ package Wuffs.Std.Tiny with Preelaborate is
    overriding function Set_Quirk
      (Self : in out Summer; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
 
+   --  Wuffs: func summer.get_quirk_u64
+   overriding function Get_Quirk_U64 (Self : Summer; A_Key : Wuffs.U32) return Wuffs.U64;
+
+   --  Wuffs: func summer.set_quirk_u64
+   overriding function Set_Quirk_U64
+     (Self : in out Summer; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
+
+   --  Wuffs: func summer.set_quirk_bytes
+   overriding function Set_Quirk_Bytes
+     (Self : in out Summer; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status;
+
    --  Wuffs: func summer.update
    overriding procedure Update (Self : in out Summer; A_X : Wuffs.Bytes);
 

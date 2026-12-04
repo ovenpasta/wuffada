@@ -9,6 +9,9 @@
 --      the whole object), at the first call and when a suspended call is
 --      resumed: rejected, and the object is not changed (other than being
 --      disabled).
+--    * set_quirk_bytes's value in the object, likewise (also while
+--      decode_tokens is suspended).
+--    * Empty arrays whose bounds are those of no slice: rejected.
 --    * A suspended decode_tokens resumed with other arguments: the token
 --      array moved to another place, shrunk to no room at all or of length
 --      zero, the source moved to another array (with the same bytes still
@@ -74,6 +77,17 @@ procedure Token_Entry is
 
    procedure Load (K : Kind);
 
+   --  Set_Quirk_Bytes (upstream's 07f7d44e) through the Token_Decoder
+   --  interface.
+   function Quirk_Bytes (K : Kind; V : Wuffs.Bytes) return Wuffs.Status;
+
+   --  Arrays whose bounds are those of no slice (rule g in
+   --  wuffs-runtime.ads: an empty array whose 'First is Wuffs.Offset'First + 1
+   --  or 'Last), as the token array, the source, the work buffer and
+   --  set_quirk_bytes's value: rejected, and the decoder is disabled.  An
+   --  empty array that starts one past Wuffs.Index'Last is accepted.
+   procedure Check_Bounds (K : Kind);
+
    procedure Check_In_Object (K : Kind; Object : in out Wuffs.Bytes);
 
    procedure Check_Resume (K : Kind);
@@ -108,6 +122,79 @@ procedure Token_Entry is
          when Cbor => return Call (TS.Cbor_Decoder);
       end case;
    end Decode;
+
+   function Quirk_Bytes (K : Kind; V : Wuffs.Bytes) return Wuffs.Status is
+      function Call (D : in out Token_Decoder) return Wuffs.Status;
+
+      function Call (D : in out Token_Decoder) return Wuffs.Status is
+      begin
+         return D.Set_Quirk_Bytes (A_Key => 1, A_Value => V);
+      end Call;
+   begin
+      case K is
+         when Json => return Call (TS.Json_Decoder);
+         when Cbor => return Call (TS.Cbor_Decoder);
+      end case;
+   end Quirk_Bytes;
+
+   procedure Check_Bounds (K : Kind) is
+      High_Bytes  : constant Wuffs.Bytes (Wuffs.Offset'Last .. 0) := [others => 0];
+      Low_Bytes   : constant Wuffs.Bytes (Wuffs.Offset'First + 1 .. Wuffs.Offset'First) :=
+        [others => 0];
+      Past_Bytes  : constant Wuffs.Bytes (Wuffs.Index'Last + 1 .. Wuffs.Index'Last) :=
+        [others => 0];
+      High_Tokens : Wuffs.U64_Array (Wuffs.Offset'Last .. 0);
+      Past_Tokens : Wuffs.U64_Array (Wuffs.Index'Last + 1 .. Wuffs.Index'Last);
+      Dst         : Wuffs.U64_Array (1 .. 64);
+      Work        : Wuffs.Bytes (1 .. 4) := [others => 0];
+      Empty_Work  : Wuffs.Bytes (Wuffs.Offset'Last .. 0);
+      Dst_Meta    : Tok.Token_Buffer_Meta;
+      Src_Meta    : IO.Buffer_Meta;
+      St          : Wuffs.Status;
+
+      procedure Disabled_After (St : Wuffs.Status; What : String; N : Integer);
+
+      procedure Disabled_After (St : Wuffs.Status; What : String; N : Integer) is
+      begin
+         Check (St = Bad_Argument, What, 10 * Kind'Pos (K) + N, ": not rejected");
+         Check (Quirk_Bytes (K, Work) = Disabled, What, 10 * Kind'Pos (K) + N, ": not disabled");
+      end Disabled_After;
+   begin
+      for Odd in 1 .. 2 loop
+         Initialize (K);
+         Disabled_After
+           (Quirk_Bytes (K, (if Odd = 1 then High_Bytes else Low_Bytes)),
+            "set_quirk_bytes, value of odd bounds", Odd);
+         Initialize (K);
+         Src_Meta := IO.Reader_Meta (Data_Length => 0, Closed => True);
+         Dst_Meta := Tok.Empty_Meta;
+         Disabled_After
+           (Decode (K, Dst, Dst_Meta, (if Odd = 1 then High_Bytes else Low_Bytes), Src_Meta, Work),
+            "decode_tokens, source of odd bounds", Odd);
+      end loop;
+      Initialize (K);
+      Src_Meta := IO.Reader_Meta (Data_Length => Doc_Length, Closed => True);
+      Dst_Meta := Tok.Empty_Meta;
+      Disabled_After
+        (Decode (K, High_Tokens, Dst_Meta, Doc (0 .. Doc_Length - 1), Src_Meta, Work),
+         "decode_tokens, tokens of odd bounds", 3);
+      Initialize (K);
+      Src_Meta := IO.Reader_Meta (Data_Length => Doc_Length, Closed => True);
+      Dst_Meta := Tok.Empty_Meta;
+      Disabled_After
+        (Decode (K, Dst, Dst_Meta, Doc (0 .. Doc_Length - 1), Src_Meta, Empty_Work),
+         "decode_tokens, work buffer of odd bounds", 4);
+      --  One past Wuffs.Index'Last: fine.
+      Initialize (K);
+      Check (Quirk_Bytes (K, Past_Bytes) = Wuffs.Base.Error_Unsupported_Option,
+             "set_quirk_bytes, empty value one past the last index", Kind'Pos (K));
+      Src_Meta := IO.Reader_Meta (Data_Length => Doc_Length, Closed => True);
+      Dst_Meta := Tok.Empty_Meta;
+      St := Decode (K, Past_Tokens, Dst_Meta, Doc (0 .. Doc_Length - 1), Src_Meta, Work);
+      Check (St /= Bad_Argument and then Quirk_Bytes (K, Work) /= Disabled,
+             "decode_tokens, empty tokens one past the last index", Kind'Pos (K));
+      Initialize (K);
+   end Check_Bounds;
 
    --  Puts K's document in Doc and the tokens of one call in Want.
    procedure Load (K : Kind) is
@@ -216,6 +303,10 @@ procedure Token_Entry is
                  (Decode (K, Dst, Dst_Meta, Doc (0 .. Doc_Length - 1), Src_Meta,
                           Object (Object'First + BF .. Object'First + BL)),
                   "decode_tokens, the work buffer in the object", N);
+               Prepare (Resumed);
+               Rejected
+                 (Quirk_Bytes (K, Object (Object'First + BF .. Object'First + BL)),
+                  "set_quirk_bytes, the value in the object", N);
             end;
          end loop;
       end loop;
@@ -305,5 +396,6 @@ begin
          when Cbor => Check_In_Object (K, Cbor_Object);
       end case;
       Check_Resume (K);
+      Check_Bounds (K);
    end loop;
 end Token_Entry;

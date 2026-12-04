@@ -308,12 +308,21 @@ static void sweep_base64(void) {
 
 // ---------------- Parsing integers
 
-static const uint32_t g_parse_opts[6] = {0x00000000, 0x00000001, 0x00000002,
-                                         0x00000003, 0xFFFFFFFC, 0xFFFFFFFF};
+// Every combination of ALLOW_MULTIPLE_LEADING_ZEROES (0x1),
+// ALLOW_UNDERSCORES (0x2), ALLOW_0D_PREFIX (0x200) and ALLOW_0X_PREFIX
+// (0x800); then the reserved 0b and 0o bits (0x100, 0x400) alone, every
+// bit but the two prefix bits, every bit but those of the first two
+// options, and every bit.
+#define NUM_PARSE_OPTS 20
+static const uint32_t g_parse_opts[NUM_PARSE_OPTS] = {
+    0x00000000, 0x00000001, 0x00000002, 0x00000003, 0x00000200,
+    0x00000201, 0x00000202, 0x00000203, 0x00000800, 0x00000801,
+    0x00000802, 0x00000803, 0x00000A00, 0x00000A01, 0x00000A02,
+    0x00000A03, 0x00000500, 0xFFFFF5FF, 0xFFFFFFFC, 0xFFFFFFFF};
 
 static void parse_ints(const uint8_t* p, size_t n) {
   uint8_t* s = dup(p, n);
-  for (int o = 0; o < 6; o++) {
+  for (int o = 0; o < NUM_PARSE_OPTS; o++) {
     wuffs_base__result_u64 u = wuffs_base__parse_number_u64(
         wuffs_base__make_slice_u8(s, n), g_parse_opts[o]);
     mix(status_id(u.status));

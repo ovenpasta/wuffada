@@ -38,6 +38,17 @@ package Wuffs.Std.Tokadv with Preelaborate is
    overriding function Set_Quirk
      (Self : in out Thing; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
 
+   --  Wuffs: func thing.get_quirk_u64
+   overriding function Get_Quirk_U64 (Self : Thing; A_Key : Wuffs.U32) return Wuffs.U64;
+
+   --  Wuffs: func thing.set_quirk_u64
+   overriding function Set_Quirk_U64
+     (Self : in out Thing; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
+
+   --  Wuffs: func thing.set_quirk_bytes
+   overriding function Set_Quirk_Bytes
+     (Self : in out Thing; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status;
+
    --  Wuffs: func thing.workbuf_len
    overriding function Workbuf_Len (Self : Thing) return Wuffs.Base.Ranges.Range_II_U64;
 
@@ -108,6 +119,8 @@ private
 
    subtype G_U32_Range_0_31 is Wuffs.U32 range 0 .. 31;
 
+   subtype G_U32_Range_0_5 is Wuffs.U32 range 0 .. 5;
+
    subtype G_U32_Range_0_2 is Wuffs.U32 range 0 .. 2;
 
    type Thing is limited new Wuffs.Runtime.Token_Decoder with record
@@ -117,35 +130,35 @@ private
       G_Active_Coroutine : Wuffs.U32 := 0;
       F_Sel : Wuffs.U32 := 0;
       F_Sum : Wuffs.U32 := 0;
-      G_P_5_Decode_Tokens : Wuffs.U32 := 0;
-      G_P_6_K1 : Wuffs.U32 := 0;
-      G_S_6_K1_C : Wuffs.U8 := 0;
-      G_S_6_K1_N : Wuffs.U32 := 0;
-      G_S_6_K1_I : Wuffs.U32 := 0;
-      G_S_6_K1_Acc : Wuffs.U32 := 0;
-      G_P_7_Emit : Wuffs.U32 := 0;
-      G_S_7_Emit_I : Wuffs.U32 := 0;
-      G_S_7_Emit_C : Wuffs.U8 := 0;
-      G_P_8_K2 : Wuffs.U32 := 0;
-      G_S_8_K2_C : Wuffs.U8 := 0;
-      G_S_8_K2_K : Wuffs.U32 := 0;
-      G_S_8_K2_Acc : Wuffs.U32 := 0;
-      G_P_10_K3 : Wuffs.U32 := 0;
-      G_S_10_K3_I : Wuffs.U32 := 0;
-      G_S_10_K3_N : Wuffs.U64 := 0;
-      G_S_10_K3_M : G_U32_Range_0_2 := 0;
-      G_S_10_K3_Wrote : Wuffs.U32 := 0;
-      G_Scratch_11_K4 : Wuffs.U64 := 0;
-      G_P_11_K4 : Wuffs.U32 := 0;
-      G_S_11_K4_C : Wuffs.U8 := 0;
-      G_S_11_K4_X : Wuffs.U64 := 0;
-      G_S_11_K4_I : Wuffs.U32 := 0;
-      G_P_12_Inner2 : Wuffs.U32 := 0;
-      G_S_12_Inner2_C : Wuffs.U8 := 0;
-      G_P_13_Outer2 : Wuffs.U32 := 0;
-      G_S_13_Outer2_J : Wuffs.U32 := 0;
-      G_P_14_K5 : Wuffs.U32 := 0;
-      G_S_14_K5_K : Wuffs.U32 := 0;
+      G_P_8_Decode_Tokens : Wuffs.U32 := 0;
+      G_P_9_K1 : Wuffs.U32 := 0;
+      G_S_9_K1_C : Wuffs.U8 := 0;
+      G_S_9_K1_N : Wuffs.U32 := 0;
+      G_S_9_K1_I : Wuffs.U32 := 0;
+      G_S_9_K1_Acc : Wuffs.U32 := 0;
+      G_P_10_Emit : Wuffs.U32 := 0;
+      G_S_10_Emit_I : Wuffs.U32 := 0;
+      G_S_10_Emit_C : Wuffs.U8 := 0;
+      G_P_11_K2 : Wuffs.U32 := 0;
+      G_S_11_K2_C : Wuffs.U8 := 0;
+      G_S_11_K2_K : Wuffs.U32 := 0;
+      G_S_11_K2_Acc : Wuffs.U32 := 0;
+      G_P_13_K3 : Wuffs.U32 := 0;
+      G_S_13_K3_I : Wuffs.U32 := 0;
+      G_S_13_K3_N : Wuffs.U64 := 0;
+      G_S_13_K3_M : G_U32_Range_0_2 := 0;
+      G_S_13_K3_Wrote : Wuffs.U32 := 0;
+      G_Scratch_14_K4 : Wuffs.U64 := 0;
+      G_P_14_K4 : Wuffs.U32 := 0;
+      G_S_14_K4_C : Wuffs.U8 := 0;
+      G_S_14_K4_X : Wuffs.U64 := 0;
+      G_S_14_K4_I : Wuffs.U32 := 0;
+      G_P_15_Inner2 : Wuffs.U32 := 0;
+      G_S_15_Inner2_C : Wuffs.U8 := 0;
+      G_P_16_Outer2 : Wuffs.U32 := 0;
+      G_S_16_Outer2_J : Wuffs.U32 := 0;
+      G_P_17_K5 : Wuffs.U32 := 0;
+      G_S_17_K5_K : Wuffs.U32 := 0;
    end record
    with Put_Image => G_Put_Image;
 

@@ -86,6 +86,17 @@ package Wuffs.Std.Vp8 with Preelaborate is
    overriding function Set_Quirk
      (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
 
+   --  Wuffs: func decoder.get_quirk_u64
+   overriding function Get_Quirk_U64 (Self : Decoder; A_Key : Wuffs.U32) return Wuffs.U64;
+
+   --  Wuffs: func decoder.set_quirk_u64
+   overriding function Set_Quirk_U64
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.U64) return Wuffs.Status;
+
+   --  Wuffs: func decoder.set_quirk_bytes
+   overriding function Set_Quirk_Bytes
+     (Self : in out Decoder; A_Key : Wuffs.U32; A_Value : Wuffs.Bytes) return Wuffs.Status;
+
    --  Wuffs: func decoder.decode_image_config
    overriding function Decode_Image_Config
      (Self : in out Decoder;
@@ -332,13 +343,13 @@ private
       G_P_16_Copy_Partitions_To_Workbuf : Wuffs.U32 := 0;
       G_S_16_Copy_Partitions_To_Workbuf_I : Wuffs.U64 := 0;
       G_S_16_Copy_Partitions_To_Workbuf_J : Wuffs.U64 := 0;
-      G_P_44_Decode_Image_Config : Wuffs.U32 := 0;
-      G_Scratch_45_Do_Decode_Image_Config : Wuffs.U64 := 0;
-      G_P_45_Do_Decode_Image_Config : Wuffs.U32 := 0;
-      G_P_47_Decode_Frame_Config : Wuffs.U32 := 0;
-      G_P_48_Do_Decode_Frame_Config : Wuffs.U32 := 0;
-      G_P_49_Decode_Frame : Wuffs.U32 := 0;
-      G_P_50_Do_Decode_Frame : Wuffs.U32 := 0;
+      G_P_47_Decode_Image_Config : Wuffs.U32 := 0;
+      G_Scratch_48_Do_Decode_Image_Config : Wuffs.U64 := 0;
+      G_P_48_Do_Decode_Image_Config : Wuffs.U32 := 0;
+      G_P_50_Decode_Frame_Config : Wuffs.U32 := 0;
+      G_P_51_Do_Decode_Frame_Config : Wuffs.U32 := 0;
+      G_P_52_Decode_Frame : Wuffs.U32 := 0;
+      G_P_53_Do_Decode_Frame : Wuffs.U32 := 0;
    end record
    with Put_Image => G_Put_Image;
 

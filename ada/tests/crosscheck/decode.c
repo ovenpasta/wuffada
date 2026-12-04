@@ -173,7 +173,7 @@ static void initialize(int format, variant v) {
       s = wuffs_lzw__decoder__initialize(&g_lzw, sizeof g_lzw, WUFFS_VERSION,
                                          0);
       if (!s.repr && v.literal_width != 8) {
-        s = wuffs_lzw__decoder__set_quirk(
+        s = wuffs_lzw__decoder__set_quirk_u64(
             &g_lzw, WUFFS_LZW__QUIRK_LITERAL_WIDTH_PLUS_ONE,
             v.literal_width + 1);
       }

@@ -62,9 +62,11 @@ package body Wuffs.Std.Coro is
             then Wuffs.Base.Error_Disabled_By_Previous_Error
             else Wuffs.Base.Error_Initialize_Not_Called);
       end if;
-      if Wuffs.Runtime.Shares_Storage (A => A_Src,
-                                       Address => Self'Address,
-                                       Size_In_Bits => Self'Size)
+      if not Wuffs.Runtime.Valid_Bounds (A_Src)
+           or else Wuffs.Runtime.Shares_Storage
+                     (A => A_Src,
+                      Address => Self'Address,
+                      Size_In_Bits => Self'Size)
            or else not Wuffs.Runtime.Valid_Buffer (A_Src, A_Src_Meta)
       then
          Self.Magic := Wuffs.Runtime.Magic_Disabled;
