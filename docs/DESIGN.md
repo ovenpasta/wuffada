@@ -327,6 +327,14 @@ From the review of generator milestone 4a; none affects generated `std` code.
   base library (`wuffs-base-ranges.ads:89, 147, 205, 259`,
   `wuffs-base-slices.ads:66`) are proved only by alt-ergo; if it stalled
   there, the 600-second backstop would turn the hang into an unproved check.
+* Proofs and prover releases: a proof found by a single solver can be lost
+  when that solver changes. GNATprove 16.2.0 (Z3 5.4.1, cvc5 1.4.2,
+  alt-ergo 2.6.5) no longer proved one postcondition of
+  `Make_Extended_Token` that only Z3 4.15.4 had proved; both token makers
+  now carry the reasoning as assertions and prove under 16.1.0 and 16.2.0.
+  Still proved by alt-ergo alone under 16.1.0: two checks of
+  `Tokens.Compact_Retaining` (`wuffs-base-tokens.adb:17`,
+  `wuffs-base-tokens.ads:252`) and the five base-library checks above.
 * JPEG: the reference is upstream's *scalar* C build. Upstream's AVX2 IDCT
   saturates in 16-bit lanes where its scalar IDCT wraps, so the two upstream
   builds give different pixels for out-of-range coefficients in corrupt

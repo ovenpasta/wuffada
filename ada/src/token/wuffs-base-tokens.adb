@@ -72,6 +72,73 @@ package body Wuffs.Base.Tokens with SPARK_Mode is
       R := (R with delta Iop => M.Ri);
    end Reload;
 
+   -----------------------
+   -- Make_Simple_Token --
+   -----------------------
+
+   function Make_Simple_Token
+     (Value_Major : Value_Major_Arg;
+      Value_Minor : Value_Minor_Arg;
+      Continued   : Continued_Arg;
+      Length      : Length_Arg) return U64
+   is
+      T : constant U64 :=
+        Interfaces.Shift_Left (U64 (Value_Major), Value_Major_Shift)
+        or Interfaces.Shift_Left (U64 (Value_Minor), Value_Minor_Shift)
+        or Interfaces.Shift_Left (U64 (Continued), Continued_Shift)
+        or Interfaces.Shift_Left (U64 (Length), Length_Shift);
+   begin
+      --  One step per conjunct of the postcondition, so that each is a
+      --  small goal.
+      pragma Assert (Tokens.Length (T) = U64 (Length));
+      pragma Assert (Tokens.Continued (T) = (Continued = 1));
+      pragma Assert (Tokens.Value_Minor (T) = U64 (Value_Minor));
+
+      --  Value_Major: bit 63 of T is 0 (Value_Major has 21 bits), so the
+      --  arithmetic shift gives it back (a bit-vector fact), and its signed
+      --  reading is the same number (an integer fact).
+      pragma Assert (Interfaces.Shift_Right_Arithmetic (T, Value_Major_Shift)
+                     = U64 (Value_Major));
+      pragma Assert (Shift_Right_Signed (T, Value_Major_Shift) = To_Signed (U64 (Value_Major)));
+      pragma Assert (To_Signed (U64 (Value_Major)) = I64 (Value_Major));
+      pragma Assert (Tokens.Value_Major (T) = I64 (Value_Major));
+      return T;
+   end Make_Simple_Token;
+
+   -------------------------
+   -- Make_Extended_Token --
+   -------------------------
+
+   function Make_Extended_Token
+     (Value_Extension : Value_Extension_Arg;
+      Continued       : Continued_Arg;
+      Length          : Length_Arg) return U64
+   is
+      T : constant U64 :=
+        Interfaces.Shift_Left (not Value_Extension, Value_Extension_Shift)
+        or Interfaces.Shift_Left (U64 (Continued), Continued_Shift)
+        or Interfaces.Shift_Left (U64 (Length), Length_Shift);
+   begin
+      --  One step per conjunct of the postcondition, so that each is a
+      --  small goal (no prover proved the Value_Extension one in a single
+      --  step under every GNATprove release).
+      pragma Assert (Tokens.Length (T) = U64 (Length));
+      pragma Assert (Tokens.Continued (T) = (Continued = 1));
+      pragma Assert (Tokens.Value_Major (T) < 0);
+
+      --  Value_Extension: bits 63 .. 17 of not T are a 0 and then the 46
+      --  bits of Value_Extension, so the arithmetic shift gives it back
+      --  (a bit-vector fact), and its signed reading is the same number
+      --  (an integer fact).
+      pragma Assert (Interfaces.Shift_Right_Arithmetic (not T, Value_Extension_Shift)
+                     = Value_Extension);
+      pragma Assert (Shift_Right_Signed (not T, Value_Extension_Shift)
+                     = To_Signed (Value_Extension));
+      pragma Assert (To_Signed (Value_Extension) = I64 (Value_Extension));
+      pragma Assert (Tokens.Value_Extension (T) = I64 (Value_Extension));
+      return T;
+   end Make_Extended_Token;
+
    -----------------------------
    -- Write_Simple_Token_Fast --
    -----------------------------

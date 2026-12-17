@@ -154,18 +154,24 @@ package Wuffs.Base.Tokens with Pure, SPARK_Mode is
    --  writeBuiltinTokenWriter, the expression
    --    (major << VALUE_MAJOR__SHIFT) | (minor << VALUE_MINOR__SHIFT) |
    --    (continued << CONTINUED__SHIFT) | (length << LENGTH__SHIFT).
+   --
+   --  This and Make_Extended_Token are not expression functions, only so
+   --  that their bodies can prove the postconditions in steps; the first
+   --  conjunct of each postcondition states the result exactly, as the
+   --  expression function's body did.
    function Make_Simple_Token
      (Value_Major : Value_Major_Arg;
       Value_Minor : Value_Minor_Arg;
       Continued   : Continued_Arg;
       Length      : Length_Arg) return U64
-   is
-     (Interfaces.Shift_Left (U64 (Value_Major), Value_Major_Shift)
-      or Interfaces.Shift_Left (U64 (Value_Minor), Value_Minor_Shift)
-      or Interfaces.Shift_Left (U64 (Continued), Continued_Shift)
-      or Interfaces.Shift_Left (U64 (Length), Length_Shift))
    with
-     Post => Tokens.Length (Make_Simple_Token'Result) = U64 (Length)
+     Inline_Always,
+     Post => Make_Simple_Token'Result =
+               (Interfaces.Shift_Left (U64 (Value_Major), Value_Major_Shift)
+                or Interfaces.Shift_Left (U64 (Value_Minor), Value_Minor_Shift)
+                or Interfaces.Shift_Left (U64 (Continued), Continued_Shift)
+                or Interfaces.Shift_Left (U64 (Length), Length_Shift))
+       and then Tokens.Length (Make_Simple_Token'Result) = U64 (Length)
        and then Tokens.Continued (Make_Simple_Token'Result) = (Continued = 1)
        and then Tokens.Value_Minor (Make_Simple_Token'Result) = U64 (Value_Minor)
        and then Tokens.Value_Major (Make_Simple_Token'Result) = I64 (Value_Major);
@@ -178,12 +184,13 @@ package Wuffs.Base.Tokens with Pure, SPARK_Mode is
      (Value_Extension : Value_Extension_Arg;
       Continued       : Continued_Arg;
       Length          : Length_Arg) return U64
-   is
-     (Interfaces.Shift_Left (not Value_Extension, Value_Extension_Shift)
-      or Interfaces.Shift_Left (U64 (Continued), Continued_Shift)
-      or Interfaces.Shift_Left (U64 (Length), Length_Shift))
    with
-     Post => Tokens.Length (Make_Extended_Token'Result) = U64 (Length)
+     Inline_Always,
+     Post => Make_Extended_Token'Result =
+               (Interfaces.Shift_Left (not Value_Extension, Value_Extension_Shift)
+                or Interfaces.Shift_Left (U64 (Continued), Continued_Shift)
+                or Interfaces.Shift_Left (U64 (Length), Length_Shift))
+       and then Tokens.Length (Make_Extended_Token'Result) = U64 (Length)
        and then Tokens.Continued (Make_Extended_Token'Result) = (Continued = 1)
        and then Tokens.Value_Extension (Make_Extended_Token'Result) = I64 (Value_Extension)
        and then Tokens.Value_Major (Make_Extended_Token'Result) < 0;
